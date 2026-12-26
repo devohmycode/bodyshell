@@ -23,6 +23,10 @@
 "Paste" = "Coller"
 "Select all" = "Tout sélectionner"
 # @bodyshell:end
+# @bodyshell:if component:password-field
+"Show the password" = "Afficher le mot de passe"
+"Hide the password" = "Masquer le mot de passe"
+# @bodyshell:end
 
 "Light or dark, accent, frosted glass, fonts and text size." = "Clair ou sombre, accent, verre dépoli, polices et taille du texte."
 # @bodyshell:if gallery
@@ -65,7 +69,7 @@
 "Settings folder" = "Dossier des réglages"
 "Open" = "Ouvrir"
 "Licences" = "Licences"
-"The licence texts are in LICENSE and THIRD_PARTY_NOTICES.md, at the root of the project." = "Le texte des licences est dans LICENSE et THIRD_PARTY_NOTICES.md, à la racine du projet."
+"The licence texts are in LICENSE and THIRD_PARTY_NOTICES, beside the installed app and at the root of its project." = "Le texte des licences est dans LICENSE et THIRD_PARTY_NOTICES, à côté de l'application installée et à la racine de son projet."
 "Application" = "Application"
 # @bodyshell:if gallery
 "Components" = "Composants"
@@ -134,6 +138,10 @@
 "An icon button, named by its tooltip" = "Un bouton icône, nommé par son infobulle"
 "Icon button" = "Bouton icône"
 "Last action: {action}" = "Dernière action : {action}"
+"Disabled button with its reason" = "Bouton inactif et sa raison"
+"Point at it, or reach it with Tab, to read what is missing" = "Pointez-le, ou atteignez-le avec Tab, pour lire ce qui manque"
+"Type a first name in the field below: the button can then be pressed." = "Tapez un prénom dans le champ dessous : le bouton devient utilisable."
+"Create the account" = "Créer le compte"
 # @bodyshell:end
 # @bodyshell:if agents || gallery
 "New" = "Nouveau"
@@ -162,7 +170,7 @@
 # @bodyshell:if gallery
 "Slider" = "Curseur"
 "Reset the demo" = "Réinitialiser la démonstration"
-"The 24 base controls and the tree, drawn on the palette with the look's shapes: smoothed corners, a sheen on the glass. Each one is a function of src/controls.rs or src/controls/." = "Les 24 contrôles de base et l'arbre, dessinés sur la palette avec les formes du look : coins lissés, reflet sur le verre. Chacun est une fonction de src/controls.rs ou de src/controls/."
+"The 24 base controls and six more, drawn on the palette with the look's shapes: smoothed corners, a sheen on the glass. Each one is a function of src/controls.rs or src/controls/." = "Les 24 contrôles de base et six autres, dessinés sur la palette avec les formes du look : coins lissés, reflet sur le verre. Chacun est une fonction de src/controls.rs ou de src/controls/."
 "Acting and typing" = "Agir et saisir"
 "Choosing" = "Choisir"
 "On top of the page" = "Par-dessus la page"
@@ -174,6 +182,10 @@
 "A first name has no digits" = "Un prénom n'a pas de chiffres"
 "Organisation" = "Organisation"
 "A disabled field: it cannot be changed here" = "Un champ désactivé : il ne se change pas ici"
+"Password" = "Mot de passe"
+"At least 8 characters" = "8 caractères au moins"
+"Too short: {count} of {min} characters" = "Trop court : {count} sur {min} caractères"
+"The eye at its end shows what is typed" = "L'œil au bout montre ce qui est tapé"
 "About you" = "À propos de vous"
 "{count} characters: keep it under {max}" = "{count} caractères : restez sous {max}"
 "{count} / {max} characters. It grows up to six lines, then scrolls." = "{count} / {max} caractères. La zone grandit jusqu'à six lignes, puis défile."
@@ -182,6 +194,12 @@
 "On the desktop" = "Sur le bureau"
 "A setting applied at once; its label flips it too" = "Un réglage appliqué aussitôt ; son libellé le bascule aussi"
 "One choice among a few: one Tab stop, the arrows choose" = "Un choix parmi quelques-uns : un seul arrêt de Tab, les flèches choisissent"
+"When the name of a file is taken" = "Quand le nom d'un fichier est déjà pris"
+"Keep both" = "Garder les deux"
+"The new file gets a number at the end of its name." = "Le nouveau fichier reçoit un numéro à la fin de son nom."
+"The new file takes the place of the old one, which is lost." = "Le nouveau fichier prend la place de l'ancien, qui est perdu."
+"Skip" = "Ignorer"
+"The old file stays as it is, and the new one is not copied." = "L'ancien fichier reste tel quel, et le nouveau n'est pas copié."
 "Enter, Space or Alt+Down opens it; the arrows and the first letters move in it" = "Entrée, Espace ou Alt+Bas l'ouvre ; les flèches et les premières lettres s'y déplacent"
 "Value: {level}%. The arrows, Page Up and Page Down, Home and End move it." = "Valeur : {level} %. Les flèches, Page préc. et Page suiv., Début et Fin le déplacent."
 "Overview" = "Vue d'ensemble"
@@ -209,6 +227,13 @@
 "Actions" = "Actions"
 "Wrap lines" = "Renvoyer à la ligne"
 "Open a dialog" = "Ouvrir un dialogue"
+"Delete a photo" = "Supprimer une photo"
+"Delete the holiday photo?" = "Supprimer la photo de vacances ?"
+"A photo that is deleted cannot be brought back." = "Une photo supprimée ne peut pas être récupérée."
+"Delete its copies too" = "Supprimer aussi ses copies"
+"Three copies are in the backup folder. Left unticked, they stay there." = "Trois copies sont dans le dossier de sauvegarde. Sans cette coche, elles y restent."
+"Photo deleted, with its copies" = "Photo supprimée, avec ses copies"
+"Photo deleted; its copies stay" = "Photo supprimée ; ses copies restent"
 "Got it" = "Compris"
 "What a dialog does" = "Ce que fait un dialogue"
 "It keeps the focus inside while it is open, closes with Escape, and gives the focus back to the button that opened it." = "Il garde le focus à l'intérieur tant qu'il est ouvert, se ferme avec Échap, et rend le focus au bouton qui l'a ouvert."
@@ -249,6 +274,9 @@
 "Setting card" = "Carte de réglage"
 "An icon, a title, a line under it and a control" = "Une icône, un titre, une ligne dessous et un contrôle"
 "Above the line" = "Au-dessus du trait"
+"Minutes of the March meeting, with the budget, the people who came and the questions left for April.pdf" = "Compte rendu de la réunion de mars, avec le budget, les présents et les questions laissées pour avril.pdf"
+"Budget.xlsx" = "Budget.xlsx"
+"Point at the name that is cut, or reach it with Tab, to read it whole. The one that fits is plain text." = "Pointez le nom coupé, ou atteignez-le avec Tab, pour le lire en entier. Celui qui tient est un simple texte."
 "Left" = "Gauche"
 "Middle" = "Milieu"
 "Right" = "Droite"

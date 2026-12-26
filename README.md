@@ -133,7 +133,7 @@ npx create-bodyshell show code-block --stack react        # its page: props, eve
 ```
 
 The 124 React, 129 Vue and 71 Svelte components are available as registries in [`registry/`](registry/README.md), which also
-gives their addresses on GitHub. gpui-ce's 31 components (its 24 base components, a tree, its five agent components and
+gives their addresses on GitHub. gpui-ce's 36 components (its 24 base components, six more, its five agent components and
 the look they share) are published there too, in Bodyshell's own format: create-bodyshell installs them one by one, the
 base item first, into a project it made or into any other `gpui_ce_kit` 0.3 project. What such a project needs first,
 and the commands, are in [Installing a gpui-ce component](registry/README.md#installing-a-gpui-ce-component). The

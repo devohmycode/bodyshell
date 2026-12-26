@@ -1,0 +1,51 @@
+{
+  "$schema": "https://raw.githubusercontent.com/devohmycode/bodyshell/main/packages/create-bodyshell/schema/registry-item.native.schema.json",
+  "name": "confirm-option",
+  "type": "registry:ui",
+  "title": "Confirm dialog with an option",
+  "description": "A confirm dialog with a check box under its text, for what goes with the action, and a line that says what it means; the focus is still on the safe answer first (`confirm_option`, `DialogOption`).",
+  "categories": [
+    "core"
+  ],
+  "toolkit": {
+    "crate": "gpui_ce_kit",
+    "version": "0.3.0"
+  },
+  "registryDependencies": [
+    "base",
+    "button",
+    "checkbox",
+    "confirm-dialog"
+  ],
+  "register": [
+    {
+      "file": "src/controls.rs",
+      "anchor": "pub use confirm_dialog::confirm_dialog;",
+      "line": "mod confirm_option;"
+    },
+    {
+      "file": "src/controls.rs",
+      "anchor": "mod confirm_option;",
+      "line": "pub use confirm_option::{DialogOption, confirm_option};",
+      "continues": true
+    }
+  ],
+  "docs": "Confirm dialog with an option is in src/controls/confirm_option.rs. Its page: https://github.com/devohmycode/bodyshell/blob/main/registry/gpui-ce/docs/confirm-option.md",
+  "meta": {
+    "template": "gpui-ce",
+    "module": "core",
+    "components": [
+      "button",
+      "checkbox",
+      "dialog",
+      "confirm-dialog"
+    ]
+  },
+  "files": [
+    {
+      "path": "src/controls/confirm_option.rs",
+      "content": "//! The confirm dialog with an option: a question before an action, and a check box for what goes with it.\n\nuse gpui_kit::component::v_flex;\nuse gpui_kit::*;\n\nuse super::button::ButtonKind;\nuse super::checkbox::{Check, checkbox_face};\nuse super::confirm_dialog::confirm_over;\nuse super::{focus_of, ui};\nuse crate::theme::Palette;\n\n/// What the person may add to the answer of a [`confirm_option`]: a check box, and what it means under it.\npub struct DialogOption {\n    label: SharedString,\n    checked: bool,\n    toggle: Box<dyn Fn(&mut Window, &mut App)>,\n    note: Option<SharedString>,\n}\n\nimpl DialogOption {\n    /// `checked` is kept by the caller, and `toggle` changes it.\n    pub fn new(label: impl Into<SharedString>, checked: bool, toggle: impl Fn(&mut Window, &mut App) + 'static) -> Self {\n        Self { label: label.into(), checked, toggle: Box::new(toggle), note: None }\n    }\n\n    /// What the option means, on a line under it.\n    pub fn note(mut self, note: impl Into<SharedString>) -> Self {\n        self.note = Some(note.into());\n        self\n    }\n}\n\n/// A [`confirm_dialog`](super::confirm_dialog) with an `option` under its text. The focus still goes to the safe answer;\n/// the Tab key goes on to the other one, then to the check box, which Space ticks. Read what is ticked in `confirm`.\n#[allow(clippy::too_many_arguments)]\npub fn confirm_option(\n    p: &Palette,\n    title: &str,\n    text: &str,\n    option: DialogOption,\n    cancel_label: impl Into<SharedString>,\n    confirm_label: impl Into<SharedString>,\n    confirm_kind: ButtonKind,\n    cancel: impl Fn(&mut Window, &mut App) + 'static,\n    confirm: impl Fn(&mut Window, &mut App) + 'static,\n    cx: &mut App,\n) -> AnyElement {\n    let DialogOption { label, checked, toggle, note } = option;\n    let under = |cx: &mut App| {\n        let focus = focus_of(\"confirm-option\", cx);\n        ui(cx).dialog_stops.push(focus.clone());\n        let mut check = checkbox_face(\"confirm-option\", p, if checked { Check::On } else { Check::Off }, label, toggle).track_focus(&focus);\n        if let Some(note) = &note {\n            check = check.aria_description(note.clone());\n        }\n        // (the note is under the label, past the box; the ring's room is outside the lines of the text)\n        let note = note.map(|note| div().pl(px(24.)).text_xs().child(note));\n        Some(v_flex().pt_3().gap_1().child(div().flex().mx(px(-5.)).text_color(p.text).child(check)).children(note).into_any_element())\n    };\n    confirm_over(p, title, text, under, cancel_label, confirm_label, confirm_kind, cancel, confirm, cx)\n}\n",
+      "target": "src/controls/confirm_option.rs"
+    }
+  ]
+}

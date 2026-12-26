@@ -264,6 +264,11 @@ pub struct Demo {
     pub wrap: bool,
     /// Whether the plain dialog (not the confirm one) is open.
     pub notice_open: bool,
+    /// What becomes of the replaced files, by its place in the group with details.
+    pub replaced: usize,
+    /// Whether the dialog with an option is open, and what is ticked in it.
+    pub deleting: bool,
+    pub with_copies: bool,
 }
 
 impl Default for Demo {
@@ -287,6 +292,9 @@ impl Default for Demo {
             working: true,
             wrap: true,
             notice_open: false,
+            replaced: 0,
+            deleting: false,
+            with_copies: false,
         }
     }
 }
@@ -319,9 +327,10 @@ pub struct Shell {
     pub page: Page,
     // @bodyshell:if gallery
     pub demo: Demo,
-    /// The text fields of the Components page: a name, a disabled one, a text area.
+    /// The text fields of the Components page: a name, a disabled one, a password, a text area.
     pub name_input: Entity<InputState>,
     pub locked_input: Entity<InputState>,
+    pub password_input: Entity<InputState>,
     pub notes_input: Entity<TextareaState>,
     // @bodyshell:end
     /// The tab of the Appearance page on show, and whether its "Fine settings" are unfolded.
@@ -384,6 +393,7 @@ impl Shell {
         // @bodyshell:if gallery
         let name_input = cx.new(|cx| InputState::new(window, cx).placeholder(tr("Your first name")));
         let locked_input = cx.new(|cx| InputState::new(window, cx).placeholder(tr("Set by your organisation")));
+        let password_input = cx.new(|cx| InputState::new(window, cx).masked(true).placeholder(tr("At least 8 characters")));
         let notes_input = cx.new(|cx| TextareaState::new(window, cx).auto_grow(2, 6).placeholder(tr("A few lines about you")));
         // @bodyshell:end
         let hex_input = cx.new(|cx| InputState::new(window, cx).placeholder("#RRGGBB"));
@@ -456,6 +466,7 @@ impl Shell {
             demo: Demo::default(),
             name_input,
             locked_input,
+            password_input,
             notes_input,
             // @bodyshell:end
             look_tab: Default::default(),
@@ -1078,6 +1089,7 @@ impl Shell {
         // @bodyshell:if gallery
         self.name_input.update(cx, |s, cx| s.set_placeholder(tr("Your first name"), window, cx));
         self.locked_input.update(cx, |s, cx| s.set_placeholder(tr("Set by your organisation"), window, cx));
+        self.password_input.update(cx, |s, cx| s.set_placeholder(tr("At least 8 characters"), window, cx));
         self.notes_input.update(cx, |s, cx| s.set_placeholder(tr("A few lines about you"), window, cx));
         // @bodyshell:end
         // @bodyshell:if agents
@@ -1129,14 +1141,15 @@ impl Render for Shell {
         // @bodyshell:if gallery
         let dialog = self.dialog_open.then(|| pages::components::confirm_dialog(&p, cx));
         let notice = self.demo.notice_open.then(|| pages::components::notice_dialog(&p, cx));
+        let deletion = self.demo.deleting.then(|| pages::components::delete_dialog(&p, self.demo.with_copies, cx));
         // @bodyshell:end
         let review = self.review_island(&p, cx);
         let safe_note = self.safe_note(&p, cx);
         // @bodyshell:if agents
         let consent = pages::plugins::consent_dialog(self, &p, cx);
         let plugin_overlays = crate::plugins::overlays(self, &p, cx);
-        self.artifacts.preview.end_frame(cx);
-        self.plugins.end_frame(cx);
+        self.artifacts.preview.end_frame(window, cx);
+        self.plugins.end_frame(window, cx);
         // @bodyshell:end
         let restoring_look = pages::appearance::question(self, &p, cx);
         let palette = command_palette::overlay(self, &p, window, cx);
@@ -1224,6 +1237,7 @@ impl Render for Shell {
                         this.restoring_look = false;
                         // @bodyshell:if gallery
                         this.demo.notice_open = false;
+                        this.demo.deleting = false;
                         // @bodyshell:end
                         // @bodyshell:if agents
                         this.ai.consent = None;
@@ -1272,6 +1286,7 @@ impl Render for Shell {
             // @bodyshell:if gallery
             .children(dialog)
             .children(notice)
+            .children(deletion)
             // @bodyshell:end
             // @bodyshell:if agents
             .children(consent)

@@ -24,6 +24,11 @@ pub fn checkbox(id: impl Into<ElementId>, p: &Palette, checked: bool, label: imp
 
 /// A check box with its label, in any of its three states. The label toggles it too; Tab reaches it, Space ticks it.
 pub fn checkbox_of(id: impl Into<ElementId>, p: &Palette, state: Check, label: impl Into<SharedString>, toggle: impl Fn(&mut Window, &mut App) + 'static) -> AnyElement {
+    tab_stop(checkbox_face(id, p, state, label, toggle)).into_any_element()
+}
+
+/// A check box before the keyboard reaches it.
+pub(super) fn checkbox_face(id: impl Into<ElementId>, p: &Palette, state: Check, label: impl Into<SharedString>, toggle: impl Fn(&mut Window, &mut App) + 'static) -> Stateful<Div> {
     let (accent, secondary, ring) = (p.accent, p.text_secondary, focus_ring(p));
     let label: SharedString = label.into();
     // (the box of a choice not taken: cut into the glass, its rim that of the fields)
@@ -34,7 +39,7 @@ pub fn checkbox_of(id: impl Into<ElementId>, p: &Palette, state: Check, label: i
         Check::Mixed => Some(L::Minus),
         Check::Off => None,
     };
-    let face = h_flex()
+    h_flex()
         .id(id)
         .role(Role::CheckBox)
         .aria_toggled(match state {
@@ -65,6 +70,5 @@ pub fn checkbox_of(id: impl Into<ElementId>, p: &Palette, state: Check, label: i
                 .children(mark.map(|m| Icon::new(m).size(px(12.)).text_color(p.accent_text))),
         )
         .child(div().text_sm().child(label))
-        .on_click(move |_, window, cx| toggle(window, cx));
-    tab_stop(face).into_any_element()
+        .on_click(move |_, window, cx| toggle(window, cx))
 }

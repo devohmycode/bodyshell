@@ -203,6 +203,7 @@
       "Cargo.lock",
       "build.rs",
       "bodyshell.rc",
+      "installer/**",
       "src/**",
       "docs/**",
       "skills/**",
@@ -456,7 +457,7 @@
       },
       "tooltip": {
         "title": "Tooltip",
-        "description": "A short text about a control, on hover and on keyboard focus after a short delay; Escape hides it (`tooltip_button`, and GPUI Kit's `Tooltip` on every icon button).",
+        "description": "A short text about a control, on hover and on keyboard focus after a short delay; Escape hides it (`tooltip_button`, `explained` for a control of your own, `tip` for a long text, and GPUI Kit's `Tooltip` on every icon button).",
         "files": [
           "src/controls/tooltip.rs"
         ]
@@ -542,6 +543,62 @@
         ],
         "aliases": [
           "file-tree"
+        ]
+      },
+      "clipped-text": {
+        "title": "Clipped text",
+        "description": "A line of text that ends with an ellipsis where the room runs out: its whole text then shows on hover, and while the Tab key is on it; one that fits is plain text (`clipped`, and `clipped_inside` for the text of a row or of a button).",
+        "files": [
+          "src/controls/clipped_text.rs"
+        ],
+        "requires": [
+          "tooltip"
+        ]
+      },
+      "explained-button": {
+        "title": "Disabled button with its reason",
+        "description": "A button that cannot be pressed and says why in its tooltip, on hover and on the Tab key, which reaches it (`explained_button`).",
+        "files": [
+          "src/controls/explained_button.rs"
+        ],
+        "requires": [
+          "tooltip"
+        ]
+      },
+      "password-field": {
+        "title": "Password field",
+        "description": "One line of text round a GPUI Kit `InputState`, hidden as it is typed, with a button that shows it, then hides it again; for a form field, as the text field (`password_field`).",
+        "files": [
+          "src/controls/password_field.rs"
+        ],
+        "requires": [
+          "text-field",
+          "button"
+        ],
+        "aliases": [
+          "password-input"
+        ]
+      },
+      "radio-details": {
+        "title": "Radio group with details",
+        "description": "One choice among a few, each on a line of its own with what it does under it; the keys are those of the radio group (`radio_details`).",
+        "files": [
+          "src/controls/radio_details.rs"
+        ],
+        "requires": [
+          "radio-group"
+        ]
+      },
+      "confirm-option": {
+        "title": "Confirm dialog with an option",
+        "description": "A confirm dialog with a check box under its text, for what goes with the action, and a line that says what it means; the focus is still on the safe answer first (`confirm_option`, `DialogOption`).",
+        "files": [
+          "src/controls/confirm_option.rs"
+        ],
+        "requires": [
+          "confirm-dialog",
+          "button",
+          "checkbox"
         ]
       },
       "agent-look": {

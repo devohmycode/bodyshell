@@ -23,13 +23,13 @@ In a project not made by create-bodyshell, the [base item](base.md) comes first.
 
 ## Example
 
-From `src/pages/components.rs`, line 212:
+From `src/pages/components.rs`, line 249:
 
 ```rust
 let rename: MenuRun = Rc::new(press(cx, tr_key("Rename")));
 let rows = controls::by_folder(&TREE_FILES, &closed).into_iter().map(|row| {
     let icon = Icon::new(if row.file.is_some() { L::FileText } else { L::Folder }).size(px(14.)).text_color(p.text_secondary);
-    let face = h_flex().gap_2().items_center().child(icon).child(div().flex_1().min_w_0().truncate().text_sm().child(row.name.clone()));
+    let face = h_flex().gap_2().items_center().child(icon).child(div().flex_1().min_w_0().text_sm().child(controls::clipped_inside("name", p, row.name.clone())));
     let (path, folder, rename) = (row.path.clone(), row.path.clone(), rename.clone());
     let menu = move |_: &mut Window, _: &mut App| {
         let rename = rename.clone();

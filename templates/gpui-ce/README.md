@@ -166,7 +166,7 @@ Coming from GPUI: `deferred(…).with_priority(n)` is `deferred(…).priority(n)
 | The command palette: what it finds, and the words that lead to it | `src/command_palette.rs` |
 | Graphite palette, style (corners, smoothing, blurs, shadows, titles, sizes, fonts), glasses | `src/theme.rs` |
 | Contrasts a palette must have, a theme's faint colours raised to them | `src/legible.rs` |
-| Base controls: the 24 base components and the tree | `src/controls.rs`, `src/controls/` |
+| Base controls: the 24 base components and six more | `src/controls.rs`, `src/controls/` |
 | Agent components' hues and states (also used by the base pages) | `src/ai/look.rs` |
 | Built-in fonts (Instrument Sans, JetBrains Mono, Geist, Barlow, Barlow Condensed) | `src/fonts.rs`, `assets/fonts/` |
 | Languages: English texts in the code, their French | `src/i18n.rs`, `locales/fr.toml` |
@@ -176,7 +176,8 @@ Coming from GPUI: `deferred(…).with_priority(n)` is `deferred(…).priority(n)
 | The skill that teaches an agent to change the app | `skills/bodyshell-customize/` |
 | The chosen accent colour | `src/accent.rs` |
 | What depends on the system: materials, animations, dark frame | `src/platform.rs` |
-| Icon and name in the Windows executable, its libraries taken from Windows' own folder | `build.rs`, `bodyshell.rc`, `assets/bodyshell.ico` |
+| Icon, name and publisher in the Windows executable, its libraries taken from Windows' own folder | `build.rs`, `bodyshell.rc`, `assets/bodyshell.ico` |
+| The installer for Windows: the script that makes it, its pages and what it installs | `installer/build.ps1`, `installer/setup.nsi` |
 | Static linking of the C runtime under Windows | `.cargo/config.toml` |
 | gpui-ce's Windows platform with four changes: the blur worked out where it shows, a web view above the scene, the processor when the graphics card refuses to draw, the keys pressed while a web view is made | `vendor/gpui_ce_windows` |
 <!-- @bodyshell:if agents -->
@@ -410,16 +411,18 @@ again within a second of a change.
 ## Components
 
 The app has the 24 base components every Bodyshell desktop template offers (`docs/gui-components.md` in the Bodyshell
-repository), under the same names, and a tree besides, for rows that hold others: `npx create-bodyshell list
---components` lists them, and the manifest declares each one with its files. Each control is a function that takes the
-palette and returns an element; the state stays with the caller. Each component has a file of its own in `src/controls/`
-(`button.rs`, `dialog.rs`, `select.rs` …), and a few files hold what several of them share: `common.rs` (the focus ring,
-the edge of a field, the knob's shadow, the breaks of a long path), `focus.rs` (what the Tab key reaches, and where the
-focus goes when its control is gone), `keys.rs` (the keys that move a cursor among items), `tone.rs`, `popup.rs` (the
-drop-down list's and menu's popup) and `context_menu.rs` (the menu a right click opens, whose rows the drop-down menu
-takes too). `src/controls.rs` declares them, re-exports what they offer, so a page calls `controls::button` or
-`controls::dialog`, and keeps the interface state they share (`Ui`: open popups, open expanders, toasts, focus). The
-manifest lists, for each component, its file first, then the shared files it uses and the components it needs.
+repository), under the same names, and six more: a tree, for rows that hold others, a line of text that may be cut, a
+disabled button that says why, a password field, a radio group with a line of explanation for each choice, and a confirm
+dialog with a check box. `npx create-bodyshell list --components` lists them, and the manifest declares each one with
+its files. Each control is a function that takes the palette and returns an element; the state stays with the caller.
+Each component has a file of its own in `src/controls/` (`button.rs`, `dialog.rs`, `select.rs` …), and a few files hold
+what several of them share: `common.rs` (the focus ring, the edge of a field, the knob's shadow, the breaks of a long
+path), `focus.rs` (what the Tab key reaches, and where the focus goes when its control is gone), `keys.rs` (the keys
+that move a cursor among items), `tone.rs`, `popup.rs` (the drop-down list's and menu's popup) and `context_menu.rs`
+(the menu a right click opens, whose rows the drop-down menu takes too). `src/controls.rs` declares them, re-exports
+what they offer, so a page calls `controls::button` or `controls::dialog`, and keeps the interface state they share
+(`Ui`: open popups, open expanders, toasts, focus). The manifest lists, for each component, its file first, then the
+shared files it uses and the components it needs.
 
 Every component stands on a small base that works alone, in a project that has none of this template's settings,
 pages or user layer: `src/theme.rs` (the palette, the style, the glasses, the fonts' names), `src/accent.rs`,
@@ -438,11 +441,14 @@ The **Components** page shows each one, with its states.
 | Component | Function |
 |---|---|
 | `button`: main, standard, accent, subtle, danger, disabled, icon and text, icon alone, start then stop | `button`, `button_of` with `ButtonKind`, `run_button`, `disabled_button`, `icon_button`, `bar_button` |
+| `explained-button`: disabled, with its reason in a tooltip | `explained_button` |
 | `text-field`: label, placeholder, hint or error, disabled | `field` with `Note`, `text_input` (round a GPUI Kit `InputState`), `text_field` |
+| `password-field`: hidden, until the button at its end shows it | `password_field` (round an `InputState` made with `masked(true)`), in `field` |
 | `textarea`: grows with its text, then scrolls | `textarea` (round a GPUI Kit `TextareaState` made with `auto_grow`), in `field` |
 | `checkbox`: on, off, mixed | `checkbox`, `checkbox_of` with `Check` |
 | `switch` | `switch`, `switch_labeled` |
 | `radio-group` | `radio_group` |
+| `radio-details`: each choice with what it does under it | `radio_details` |
 | `select` (glass panel) | `dropdown` |
 | `slider` | `slider` |
 | `tabs` | `tabs`, `tabs_icons` |
@@ -450,8 +456,10 @@ The **Components** page shows each one, with its states.
 | `table`: sorted by a column | `table` with `Column` and `Sort` |
 | `tree`: rows that hold others, open or closed; files by folder | `tree` with `TreeRow`s, `by_folder` |
 | `dialog`, `confirm-dialog` (glass card) | `dialog`, `dialog_with`, `dialog_button`, `confirm_dialog` |
+| `confirm-option`: a confirm dialog with a check box, and what it means | `confirm_option` with a `DialogOption` |
 | `dropdown-menu` (glass panel) | `dropdown_menu` with `MenuItem`s, `menu_button` with `Choice`s |
-| `tooltip` | GPUI Kit's `Tooltip` on every icon button; `tooltip_button` shows it on keyboard focus too |
+| `tooltip` | GPUI Kit's `Tooltip` on every icon button; `tooltip_button` shows it on keyboard focus too, and so does `explained` round a control of your own; `tip` for a long text |
+| `clipped-text`: one line, cut with "…" where the room runs out, whole in a tooltip | `clipped`, and `clipped_inside` for the text of a row or of a button |
 | `progress-bar`: a value, or unknown | `progress_bar` |
 | `spinner` | `spinner`, and `slow_spinner` for a mark that may stay for minutes |
 | `toast`: four at once, two lines of each until a click opens it, above the bars at the foot of a page | `toast`, with `toast_layer` once at the window's root and `toasts_above` in such a bar |
@@ -469,21 +477,24 @@ Every control has a role and a name for assistive technology (gpui-ce's AccessKi
 `aria_toggled`, `aria_selected`, `aria_expanded`). The Tab key goes through the controls; a radio group, a row of tabs,
 a list, a table's body and a tree are one stop each, moved through with the arrows. In a tree, Right opens a row, then
 goes to the first one it holds; Left closes it, then goes to the one it is in; the first letters of a row go to it, and
-the Menu key opens its menu. A drop-down list or menu that is open, from the keys or with a click, keeps them: the
-arrows, Home and End move in it, Enter chooses, Escape closes it, and Tab closes it and goes on. The control Tab reaches
-comes into view in whatever scrolls round it. When the control that has the focus leaves the screen, the keyboard goes
-on from its place: a row that left its list gives the focus to the row next to it, a panel that closed to the button
-that opened it; after anything else the page holds it, so the shortcuts go on answering, and Tab goes to the control
-that followed (`focus_lost`, called by `on_focus_lost` in `app.rs`). A page takes part with `tab_stop` round its own
-rows and buttons (`ringed` draws the ring of a round one), `row_keys` on a column of rows for the arrows to go from one
-to the next, `text_stop` round a text area, `scroll_area` round what scrolls, and `opened_by` round a panel a button
-opens in the page. An editor that keeps Tab to indent is left with Escape: `leave` hands the focus to the page, and Tab
-goes on from there. The control the keys go to wears a ring, in the accent, or in the ink of the text where the accent
-would not show; on what a colour fills, it is drawn apart, inside the edge of a filled button, in the ink of its words,
-and round a switch. It stands out 3 to 1 at least from the page and from the control, in every theme of the library and
-with every accent offered (a test checks it). The window's root calls `controls::begin_frame` and `controls::end_frame`
-around its draw: they read the Animations setting (the spinner and the progress bar only breathe when the system asks
-for less motion) and move the focus into a dialog that opens and back out of it when it closes.
+the Menu key opens its menu. The Tab key passes over a disabled button, but not over one that says why
+(`explained_button`), nor over a text that is cut (`clipped`): it stops there for the tooltip to be read. In a dialog
+with an option, it goes from the two answers to the check box. A drop-down list or menu that is open, from the keys or
+with a click, keeps them: the arrows, Home and End move in it, Enter chooses, Escape closes it, and Tab closes it and
+goes on. The control Tab reaches comes into view in whatever scrolls round it. When the control that has the focus
+leaves the screen, the keyboard goes on from its place: a row that left its list gives the focus to the row next to it,
+a panel that closed to the button that opened it; after anything else the page holds it, so the shortcuts go on
+answering, and Tab goes to the control that followed (`focus_lost`, called by `on_focus_lost` in `app.rs`). A page takes
+part with `tab_stop` round its own rows and buttons (`ringed` draws the ring of a round one), `row_keys` on a column of
+rows for the arrows to go from one to the next, `text_stop` round a text area, `scroll_area` round what scrolls, and
+`opened_by` round a panel a button opens in the page. An editor that keeps Tab to indent is left with Escape: `leave`
+hands the focus to the page, and Tab goes on from there. The control the keys go to wears a ring, in the accent, or in
+the ink of the text where the accent would not show; on what a colour fills, it is drawn apart, inside the edge of a
+filled button, in the ink of its words, and round a switch. It stands out 3 to 1 at least from the page and from the
+control, in every theme of the library and with every accent offered (a test checks it). The window's root calls
+`controls::begin_frame` and `controls::end_frame` around its draw: they read the Animations setting (the spinner and the
+progress bar only breathe when the system asks for less motion) and move the focus into a dialog that opens and back out
+of it when it closes.
 
 Each component also installs alone into another project of `gpui_ce_kit` 0.3, one this tool did not make. At its
 root, `npx create-bodyshell add <component> --stack gpui-ce` brings the base first (the files above, and the crates
@@ -508,11 +519,12 @@ tree's keys, the place of its keyboard row and the files put by folder, the keys
 the menus (arrows, Home, End, Page Up and Page Down, the first letters), the slider's keys, the toasts' clock and the
 places they share. On the Components page, in English and in French, these were checked by hand: every control drawn
 with its states; Tab from one control to the next; the arrows in the tabs, the list, the table, the tree, the radio
-group, the drop-down list and the menu; a tree's row opened, closed, and its menu opened with the Menu key; the focus
+groups, the drop-down list and the menu; a tree's row opened, closed, and its menu opened with the Menu key; the focus
 put on a dialog's safe answer, kept among its buttons by Tab, and given back on Escape; a toast, its action, its opening
-and the pointer that holds it; the expander; the tooltip on keyboard focus and Escape. Not checked yet: what a screen
-reader says, the less-motion look. gpui-ce can drive a window in a test (`TestApp`, behind its `test-support` feature),
-which this template does not use yet.
+and the pointer that holds it; the expander; the tooltip on keyboard focus and Escape, that of a disabled button and
+that of a cut text; a password hidden, shown and typed on; the option of a dialog, ticked with Space and with a click.
+Not checked yet: what a screen reader says, the less-motion look. gpui-ce can drive a window in a test (`TestApp`,
+behind its `test-support` feature), which this template does not use yet.
 
 Menus and lists stay inside the window and close on a click beside them or on their button, or with Escape.
 
@@ -711,18 +723,49 @@ For a control to change the window's state, pass it `act(cx, |shell, cx| …)`; 
 
 | What | Where |
 |---|---|
-| Package and executable name | `Cargo.toml`: `name`, `[[bin]] name`, `description` |
+| Package and executable name | `Cargo.toml`: `name`, `[[bin]] name`, `description`; `installer/build.ps1`: `$name` |
 | Displayed name and desktop id | `src/main.rs`: `APP_NAME`, `APP_ID` |
 | Settings folder | `src/settings.rs`: `APP_DIR`, and the `BODYSHELL_CONFIG_DIR` variable |
 | Materials test variable | `src/platform.rs`: `BODYSHELL_NO_BACKDROP` |
 | Name shown by Windows (Task Manager, Open with) | `bodyshell.rc`: `FileDescription`, `ProductName`, `OriginalFilename`, `InternalName` |
+| Publisher shown by Windows | `Cargo.toml`: the first of `authors` |
 | Resource file | rename `bodyshell.rc` and update its name in `build.rs` |
-| Icon | replace `assets/bodyshell.ico` (and its path in the `.rc` file if you rename it) |
+| Icon | replace `assets/bodyshell.ico` (and its path in the `.rc` file, `build.rs` and `installer/build.ps1` if you rename it) |
 | The About page's emblem | `L::Shapes` in `src/pages/about.rs` |
 | Version | `Cargo.toml`: `version` (shown on the About page and in the `.exe`) |
 | Copyright holder | `LICENSE`: add your copyright line, keeping rustyfiles' and Zeron's |
 
 A search for the app's name (ignoring case) in the project finds all these places.
+
+## Windows installer
+
+```powershell
+powershell -ExecutionPolicy Bypass -File installer\build.ps1
+```
+
+This builds the app, then its installer, `target\installer\<app>-<version>-setup.exe`. It needs two things, and says
+which one is missing:
+
+- **NSIS 3**, the free tool that makes the installer: `winget install NSIS.NSIS`. The script looks for it on the `PATH`,
+  in its usual folder and in the one where Tauri keeps its own; `-MakeNsis <path>` gives it another `makensis.exe`.
+- **A publisher**: `authors = ["Your name"]` in `Cargo.toml`. Windows shows the first one, without its e-mail address, in
+  the properties of the app and in the list of installed apps.
+
+The installer has the name, the icon and the version of the app, and speaks French on a French Windows, English
+elsewhere. It installs for the current user, without administrator rights, in `%LOCALAPPDATA%\Programs`, and puts the app
+in the Start menu; the desktop shortcut is a box of its last page, not ticked. It never stops an app that is open: it
+asks to close it. `/S` installs without a window, and `/D=<folder>`, last, chooses the folder. Uninstalling removes what
+was installed and leaves what the person made: the settings in `%APPDATA%\bodyshell-gpui-ce`, and all that is in
+`%LOCALAPPDATA%\bodyshell-gpui-ce`.
+
+Good to know:
+
+- The app starts on a PC that lacks Visual C++'s library, because `.cargo/config.toml` links it into the app. A
+  `RUSTFLAGS` variable takes the place of that file's flags: the script then refuses to make the installer.
+- `LICENSE`, `THIRD_PARTY_NOTICES.md` and the licences of the fonts and of gpui-ce are installed beside the app. Whatever
+  else your app needs there goes in the two sections of `installer/setup.nsi`, `App` and `Uninstall`.
+- Nothing is signed: on another PC, Windows says that it does not know the publisher, and Smart App Control can refuse
+  the installer. Signing asks for a certificate of your own.
 
 ## Third-party licences
 

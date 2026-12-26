@@ -1,0 +1,46 @@
+{
+  "$schema": "https://raw.githubusercontent.com/devohmycode/bodyshell/main/packages/create-bodyshell/schema/registry-item.native.schema.json",
+  "name": "radio-details",
+  "type": "registry:ui",
+  "title": "Radio group with details",
+  "description": "One choice among a few, each on a line of its own with what it does under it; the keys are those of the radio group (`radio_details`).",
+  "categories": [
+    "core"
+  ],
+  "toolkit": {
+    "crate": "gpui_ce_kit",
+    "version": "0.3.0"
+  },
+  "registryDependencies": [
+    "base",
+    "radio-group"
+  ],
+  "register": [
+    {
+      "file": "src/controls.rs",
+      "anchor": "mod keys;",
+      "line": "mod radio_details;"
+    },
+    {
+      "file": "src/controls.rs",
+      "anchor": "mod radio_details;",
+      "line": "pub use radio_details::radio_details;",
+      "continues": true
+    }
+  ],
+  "docs": "Radio group with details is in src/controls/radio_details.rs. Its page: https://github.com/devohmycode/bodyshell/blob/main/registry/gpui-ce/docs/radio-details.md",
+  "meta": {
+    "template": "gpui-ce",
+    "module": "core",
+    "components": [
+      "radio-group"
+    ]
+  },
+  "files": [
+    {
+      "path": "src/controls/radio_details.rs",
+      "content": "//! The radio group with details: one choice among a few, each on a line of its own with what it does under it. The keys\n//! are those of the radio group.\n\nuse gpui_kit::component::v_flex;\nuse gpui_kit::*;\n\nuse super::focus::tab_stop;\nuse super::radio_group::{group_of, radio_face};\nuse crate::theme::Palette;\n\n/// One choice among a few whose effects are worth a line: each of the `choices` is a label and what it does. The group,\n/// named `name` for assistive technology, is one stop of the Tab key, and the arrows move the choice, as in\n/// [`radio_group`](super::radio_group).\npub fn radio_details(\n    id: &'static str,\n    p: &Palette,\n    name: impl Into<SharedString>,\n    choices: &[(impl Into<SharedString> + Clone, impl Into<SharedString> + Clone)],\n    chosen: usize,\n    pick: impl Fn(usize, &mut Window, &mut App) + 'static,\n) -> AnyElement {\n    let faces = choices.iter().enumerate().map(|(i, (label, detail))| {\n        let (label, detail): (SharedString, SharedString) = (label.clone().into(), detail.clone().into());\n        let words = v_flex()\n            .flex_1()\n            .min_w_0()\n            .child(div().text_sm().child(label.clone()))\n            .child(div().text_xs().text_color(p.text_secondary).child(detail.clone()));\n        // (the round box is beside the label, not between the two lines)\n        radio_face(p, i == chosen, words).w_full().items_start().py_1().id((id, i)).aria_label(label).aria_description(detail)\n    });\n    tab_stop(group_of(id, p, faces.collect(), chosen, pick).aria_label(name).w_full().flex_col().items_start()).into_any_element()\n}\n",
+      "target": "src/controls/radio_details.rs"
+    }
+  ]
+}

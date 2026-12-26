@@ -1,0 +1,46 @@
+{
+  "$schema": "https://raw.githubusercontent.com/devohmycode/bodyshell/main/packages/create-bodyshell/schema/registry-item.native.schema.json",
+  "name": "clipped-text",
+  "type": "registry:ui",
+  "title": "Clipped text",
+  "description": "A line of text that ends with an ellipsis where the room runs out: its whole text then shows on hover, and while the Tab key is on it; one that fits is plain text (`clipped`, and `clipped_inside` for the text of a row or of a button).",
+  "categories": [
+    "core"
+  ],
+  "toolkit": {
+    "crate": "gpui_ce_kit",
+    "version": "0.3.0"
+  },
+  "registryDependencies": [
+    "base",
+    "tooltip"
+  ],
+  "register": [
+    {
+      "file": "src/controls.rs",
+      "anchor": "use gpui_kit::*;",
+      "line": "mod clipped_text;"
+    },
+    {
+      "file": "src/controls.rs",
+      "anchor": "mod clipped_text;",
+      "line": "pub use clipped_text::{clipped, clipped_inside};",
+      "continues": true
+    }
+  ],
+  "docs": "Clipped text is in src/controls/clipped_text.rs. Its page: https://github.com/devohmycode/bodyshell/blob/main/registry/gpui-ce/docs/clipped-text.md",
+  "meta": {
+    "template": "gpui-ce",
+    "module": "core",
+    "components": [
+      "tooltip"
+    ]
+  },
+  "files": [
+    {
+      "path": "src/controls/clipped_text.rs",
+      "content": "//! A line of text that may be cut: it ends with \"…\" where the room runs out, and its whole text is then in a tooltip,\n//! for the pointer and for the keyboard.\n\nuse gpui_kit::*;\n\nuse super::common::focus_ring;\nuse super::{explained, tip};\nuse crate::theme::{self, Palette};\n\n/// The room between the text and the ring of the keyboard, at each end.\nconst ENDS: f32 = 3.;\n\n/// `text` on one line, cut where the room runs out, in the size and the colour of what holds it. While it is cut, its\n/// whole text shows on hover, and the Tab key reaches it, which shows it too. A text that fits is plain text.\n///\n/// The room is that of its place: in a row, put it in a `div().flex_1().min_w_0()`.\npub fn clipped(id: impl Into<ElementId>, p: &Palette, text: impl Into<SharedString>) -> AnyElement {\n    ClippedText { id: id.into(), text: text.into(), alone: true, p: *p }.into_any_element()\n}\n\n/// The same in a control that the Tab key reaches already (the row of a list, a button): only the pointer shows the whole\n/// text here. Give it to the control as its name too, for assistive technology.\npub fn clipped_inside(id: impl Into<ElementId>, p: &Palette, text: impl Into<SharedString>) -> AnyElement {\n    ClippedText { id: id.into(), text: text.into(), alone: false, p: *p }.into_any_element()\n}\n\n/// See [`clipped`].\n#[derive(IntoElement)]\nstruct ClippedText {\n    id: ElementId,\n    text: SharedString,\n    /// Whether the text is a stop of the Tab key of its own while it is cut.\n    alone: bool,\n    p: Palette,\n}\n\nimpl RenderOnce for ClippedText {\n    fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {\n        let line = one_line(&self.text);\n        // (known once the line has its room: the draw that finds it changed asks for another)\n        let state = window.use_keyed_state((self.id.clone(), \"cut\"), cx, |_, _| false);\n        let cut = *state.read(cx);\n        let words = line.clone();\n        let probe = canvas(\n            move |room, window, cx| {\n                let now = is_cut(&words, room.size.width, window);\n                if now != cut {\n                    window.defer(cx, move |window, cx| {\n                        state.update(cx, |cut, _| *cut = now);\n                        window.refresh();\n                    });\n                }\n            },\n            |_, _, _, _| {},\n        );\n        let face = div()\n            .id(self.id)\n            .relative()\n            .min_w_0()\n            // (the ring of the keyboard goes round the text, which stays where it is)\n            .my(px(-1.))\n            .mx(px(-1. - ENDS))\n            .px(px(ENDS))\n            .border_1()\n            .border_color(transparent_black())\n            .rounded(theme::radius_sm()).rounded_smoothing(theme::smoothing())\n            .child(div().truncate().child(line))\n            .child(probe.absolute().top_0().bottom_0().left(px(ENDS)).right(px(ENDS)));\n        match (cut, self.alone) {\n            (false, _) => face.into_any_element(),\n            (true, false) => face.tooltip(tip(self.text)).into_any_element(),\n            (true, true) => {\n                let ring = focus_ring(&self.p);\n                let face = face.role(Role::Label).aria_label(self.text.clone()).focus_visible(move |s| s.border_color(ring));\n                div().min_w_0().child(explained(face, &self.p, self.text)).into_any_element()\n            }\n        }\n    }\n}\n\n/// `text` without its line breaks. Pure.\nfn one_line(text: &SharedString) -> SharedString {\n    if text.contains(['\\r', '\\n']) { text.split(['\\r', '\\n']).filter(|line| !line.is_empty()).collect::<Vec<_>>().join(\" \").into() } else { text.clone() }\n}\n\n/// Whether `line` is wider than `room`, in the style of the element being laid out.\nfn is_cut(line: &SharedString, room: Pixels, window: &Window) -> bool {\n    let style = window.text_style();\n    let size = style.font_size.to_pixels(window.rem_size());\n    let wide = window.text_system().layout_line(line, size, &[style.to_run(line.len())]).width;\n    // (half a pixel of rounding does not cut anything)\n    wide > room + px(0.5)\n}\n\n#[cfg(test)]\nmod tests {\n    use super::one_line;\n\n    #[test]\n    fn a_text_of_several_lines_is_drawn_on_one() {\n        assert_eq!(one_line(&\"Notes of the\\r\\nlast meeting\\n\".into()), \"Notes of the last meeting\");\n        assert_eq!(one_line(&\"One line\".into()), \"One line\");\n    }\n}\n",
+      "target": "src/controls/clipped_text.rs"
+    }
+  ]
+}

@@ -66,6 +66,12 @@ gpui-ce is a community fork of GPUI, Zed's UI framework (Apache-2.0, https://git
 gpui_ce_kit a port of GPUI Kit (Apache-2.0, https://github.com/longbridge/gpui-kit). The full list of crates in a
 build, with their licences, comes from `cargo tree` or from a tool such as `cargo about`.
 
+## Windows installer
+
+The installer that `installer/build.ps1` makes, and the uninstaller that it leaves, hold programs of NSIS, the Nullsoft
+Scriptable Install System (Copyright (C) 1999-2026 Contributors, https://nsis.sourceforge.io): zlib/libpng licence, and
+Common Public License 1.0 for its LZMA module, with an exception that leaves your app out of it.
+
 ## Fonts
 
 | Font | Licence | Project | Licence file |

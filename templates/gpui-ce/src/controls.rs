@@ -1,10 +1,12 @@
 //! The base controls, drawn by hand on the palette with the look's shapes (smoothed corners, a sheen on glass). Each of
-//! the 24 base components of `docs/gui-components.md`, and the tree besides, has a file of its own in `src/controls/`
-//! (the gallery's Components page shows each one), and a few files hold what several of them share: `common.rs` (the
-//! focus ring, the knob's shadow), `focus.rs` (what the Tab key reaches, and where the focus goes when its control is
-//! gone), `keys.rs` (the keys that move a cursor among items), `tone.rs`, `popup.rs` (the drop-down list's and menu's
-//! popup) and `context_menu.rs` (the menu a right click opens, whose rows the drop-down menu takes too). This file
-//! declares them, re-exports what they offer (`controls::button`, `controls::dialog`, …) and keeps the state they share.
+//! the 24 base components of `docs/gui-components.md` has a file of its own in `src/controls/`, and so have the six
+//! besides: the tree, the clipped text, the disabled button with its reason, the password field, the radio group with
+//! details and the confirm dialog with an option (the gallery's Components page shows each one). A few files hold what
+//! several of them share: `common.rs` (the focus ring, the knob's shadow), `focus.rs` (what the Tab key reaches, and
+//! where the focus goes when its control is gone), `keys.rs` (the keys that move a cursor among items), `tone.rs`,
+//! `popup.rs` (the drop-down list's and menu's popup) and `context_menu.rs` (the menu a right click opens, whose rows the
+//! drop-down menu takes too). This file declares them, re-exports what they offer (`controls::button`,
+//! `controls::dialog`, …) and keeps the state they share.
 //! Each control is a plain function that returns an element; state lives with the caller (or in [`Ui`] for what only
 //! matters to the interface: open popups, open expanders, toasts). Menus, lists, the dialog and islands are glass
 //! (`theme::glass`): they blur what is under them. Each control has a role and a name for assistive technology
@@ -48,6 +50,10 @@ pub use card::{card, card_body, card_with, panel, shell};
 mod checkbox;
 pub use checkbox::{Check, checkbox, checkbox_of};
 // @bodyshell:end
+// @bodyshell:if component:clipped-text
+mod clipped_text;
+pub use clipped_text::{clipped, clipped_inside};
+// @bodyshell:end
 // @bodyshell:if component:collapsible
 mod collapsible;
 pub use collapsible::{expander, sub};
@@ -57,6 +63,10 @@ pub use common::{MenuRun, focus_ring, with_field_edge};
 // @bodyshell:if component:confirm-dialog
 mod confirm_dialog;
 pub use confirm_dialog::confirm_dialog;
+// @bodyshell:end
+// @bodyshell:if component:confirm-option
+mod confirm_option;
+pub use confirm_option::{DialogOption, confirm_option};
 // @bodyshell:end
 // @bodyshell:if component:dropdown-menu || component:text-field || component:textarea || component:tree
 mod context_menu;
@@ -77,6 +87,10 @@ pub use dropdown_menu::{Choice, dropdown_menu, menu_button};
 mod empty_state;
 pub use empty_state::empty_state;
 // @bodyshell:end
+// @bodyshell:if component:explained-button
+mod explained_button;
+pub use explained_button::explained_button;
+// @bodyshell:end
 mod focus;
 pub use focus::{focus_lost, leave, opened_by, row_keys, scroll_area, scroll_area_of, tab_stop, text_stop};
 mod heading;
@@ -88,12 +102,20 @@ mod keys;
 mod list;
 pub use list::{ListRow, Selection, list};
 // @bodyshell:end
+// @bodyshell:if component:password-field
+mod password_field;
+pub use password_field::password_field;
+// @bodyshell:end
 // @bodyshell:if component:dropdown-menu || component:select
 mod popup;
 // @bodyshell:end
 // @bodyshell:if component:progress-bar
 mod progress_bar;
 pub use progress_bar::progress_bar;
+// @bodyshell:end
+// @bodyshell:if component:radio-details
+mod radio_details;
+pub use radio_details::radio_details;
 // @bodyshell:end
 // @bodyshell:if component:radio-group
 mod radio_group;
@@ -143,7 +165,7 @@ mod tone;
 pub use tone::Tone;
 // @bodyshell:if component:tooltip
 mod tooltip;
-pub use tooltip::tooltip_button;
+pub use tooltip::{explained, tip, tooltip_button};
 // @bodyshell:end
 // @bodyshell:if component:tree
 mod tree;
@@ -178,7 +200,7 @@ pub struct Ui {
     dialog_shown: bool,
     dialog_back: Option<FocusHandle>,
     /// The tooltip Escape hid, until its control loses the focus.
-    tip_hidden: Option<&'static str>,
+    tip_hidden: Option<ElementId>,
     /// Whether the dialog's hold on the Tab key is installed (see `begin_frame`).
     tab_held: bool,
     /// Preview value of a `slider_on_release` while the pointer is dragging it, before release.

@@ -188,9 +188,9 @@ impl Host {
         }
     }
 
-    pub fn end_frame(&mut self, cx: &mut App) {
+    pub fn end_frame(&mut self, window: &Window, cx: &mut App) {
         for pane in self.panes.values_mut() {
-            pane.end_frame(cx);
+            pane.end_frame(window, cx);
         }
     }
 

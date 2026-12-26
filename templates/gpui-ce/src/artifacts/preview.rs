@@ -181,7 +181,7 @@ pub struct HtmlPreview {
     wanted: bool,
     /// Whether it draws something in the page's place, under a menu or a dialog.
     covered: bool,
-    /// Whether the page had the keyboard when a shortcut was pressed (see `web_keys`).
+    /// Whether the page waits for the keyboard (see `web_keys`).
     keyboard: Rc<Cell<bool>>,
     /// When the page's text last changed, for the reload that follows.
     changed_at: Option<Instant>,
@@ -324,13 +324,13 @@ impl HtmlPreview {
 
     /// Ends a frame: shows the web view when the page drew the preview, hides it otherwise (another page, the code,
     /// a menu or a dialog over it).
-    pub fn end_frame(&mut self, cx: &mut App) {
+    pub fn end_frame(&mut self, window: &Window, cx: &mut App) {
         #[cfg(any(windows, target_os = "macos"))]
         if let Some(view) = &self.view {
-            super::web_keys::settle(view, self.wanted, self.covered, &self.keyboard, cx);
+            super::web_keys::settle(view, self.wanted, self.covered, &self.keyboard, window, cx);
         }
         #[cfg(not(any(windows, target_os = "macos")))]
-        let _ = cx;
+        let _ = (window, cx);
     }
 
     /// Gives the page the app's theme (its `prefers-color-scheme`), when it changed.
@@ -585,6 +585,8 @@ impl HtmlPreview {
             }
         };
         self.making = true;
+        // (under Windows, a page takes the keyboard as it opens)
+        self.keyboard.set(cfg!(windows));
         self.dark = Some(dark);
         let url = self.url(&self.served.borrow().id);
         let (served, notes) = (self.served.clone(), self.notes.clone());
@@ -614,6 +616,8 @@ impl HtmlPreview {
         self.making = false;
         match made {
             Ok((webview, context)) => {
+                #[cfg(windows)]
+                fit_scale(&webview, window);
                 self.view = Some(cx.new(|cx| gpui_webview::WebView::new(webview, window, cx)));
                 self._context = Some(context);
                 // (another artifact may have been opened while the view was made)
@@ -650,6 +654,8 @@ fn make_view(parent: &Parent, served: Rc<RefCell<Served>>, notes: Arc<Mutex<Vec<
     let nowhere = wry::Rect { position: wry::dpi::LogicalPosition::new(0.0, 0.0).into(), size: wry::dpi::LogicalSize::new(0.0, 0.0).into() };
     let builder = wry::WebViewBuilder::new_with_web_context(&mut context)
         .with_bounds(nowhere)
+        // (asked for as it is made, the keyboard is refused in a minimized window, and there is no view at all)
+        .with_focused(false)
         .with_background_color(background)
         .with_initialization_script(INIT_SCRIPT)
         .with_custom_protocol(SCHEME.to_string(), move |_, request| respond(&served.borrow(), request.uri().path()))
@@ -689,6 +695,23 @@ fn make_view(parent: &Parent, served: Rc<RefCell<Served>>, notes: Arc<Mutex<Vec<
     };
     let webview = builder.build_as_child(parent).map_err(|e| e.to_string())?;
     Ok((webview, context))
+}
+
+/// Gives a view just made the scale of its window, when that is minimized. WebView2 takes the scale of the nearest screen,
+/// which for such a window may be another one than its own: the page would come back too large, or too small.
+#[cfg(windows)]
+pub(crate) fn fit_scale(webview: &wry::WebView, window: &Window) {
+    use webview2_com::Microsoft::Web::WebView2::Win32::ICoreWebView2Controller3;
+    use windows_061::core::Interface as _;
+    use wry::WebViewExtWindows as _;
+    if window.visibility() == WindowVisibility::Visible {
+        return;
+    }
+    // SAFETY: a COM call on the window's thread, on a view that is alive
+    let fitted = webview.controller().cast::<ICoreWebView2Controller3>().and_then(|view| unsafe { view.SetRasterizationScale(window.scale_factor().into()) });
+    if let Err(e) = fitted {
+        log::warn!("a web page may come back at another scale than its window's: {e}");
+    }
 }
 
 /// Asks WebView2 for a PNG of the page, into a stream in memory; `done` gets its bytes (none when it failed).

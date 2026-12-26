@@ -1,6 +1,6 @@
 //! A gallery of the base controls (`src/controls.rs` and `src/controls/`), each one live, with the states the base asks
 //! for (`docs/gui-components.md`). Each component's block is marked `@bodyshell-example <name>`; its state is
-//! `Shell::demo`, and the two dialogs at the end of this file are drawn by the window's root (`Shell::render`).
+//! `Shell::demo`, and the three dialogs at the end of this file are drawn by the window's root (`Shell::render`).
 
 use std::rc::Rc;
 
@@ -9,7 +9,7 @@ use gpui_kit::component::{Icon, h_flex, v_flex};
 use gpui_kit::*;
 
 use crate::app::{Shell, act};
-use crate::controls::{self, ButtonKind, Check, Choice, Column, ListRow, MenuItem, MenuRun, Note, Selection, Sort, Tone, TreeRow};
+use crate::controls::{self, ButtonKind, Check, Choice, Column, DialogOption, ListRow, MenuItem, MenuRun, Note, Selection, Sort, Tone, TreeRow};
 use crate::i18n::{tr, tr_key, tr_with};
 use crate::theme::Palette;
 
@@ -33,7 +33,14 @@ const FILES: [(&str, L, &str, u32); 6] = [
 ];
 /// The files the tree shows, by folder.
 const TREE_FILES: [&str; 7] = ["README.md", "locales/fr.toml", "src/app.rs", "src/controls/keys.rs", "src/controls/tree.rs", "src/main.rs", "src/pages/home.rs"];
+/// What becomes of a file whose name is taken, and what each choice does.
+const REPLACED: [(&str, &str); 3] = [
+    (tr_key("Keep both"), tr_key("The new file gets a number at the end of its name.")),
+    (tr_key("Replace"), tr_key("The new file takes the place of the old one, which is lost.")),
+    (tr_key("Skip"), tr_key("The old file stays as it is, and the new one is not copied.")),
+];
 const NOTES_MAX: usize = 200;
+const PASSWORD_MIN: usize = 8;
 
 /// A button's handler that counts the press and says which button it was.
 fn press(cx: &Context<Shell>, name: &'static str) -> impl Fn(&mut Window, &mut App) + 'static {
@@ -73,9 +80,10 @@ pub fn render(shell: &mut Shell, p: &Palette, window: &mut Window, cx: &mut Cont
     let demo = &shell.demo;
     let (switch_on, checked, parts, radio, choice, level) = (demo.switch_on, demo.checked, demo.parts, demo.radio, demo.choice, demo.level);
     let (tab, list, sort, row, working, wrap) = (demo.tab, demo.list.clone(), demo.sort, demo.row, demo.working, demo.wrap);
-    let (closed, file) = (demo.closed.clone(), demo.file.clone());
+    let (closed, file, replaced) = (demo.closed.clone(), demo.file.clone(), demo.replaced);
     let last_action = demo.last_action.clone();
     let typed = shell.name_input.read(cx).value().to_string();
+    let password_len = shell.password_input.read(cx).value().chars().count();
     let notes_len = shell.notes_input.read(cx).value().chars().count();
 
     // @bodyshell-example button
@@ -94,6 +102,15 @@ pub fn render(shell: &mut Shell, p: &Palette, window: &mut Window, cx: &mut Cont
                 .child(controls::icon_button("demo-icon", p, L::Bell, tr("An icon button, named by its tooltip"), press(cx, tr_key("Icon button")))),
         )
         .child(div().text_xs().text_color(p.text_secondary).child(tr_with("Last action: {action}", &[("action", &last_action)])));
+    // @bodyshell-example-end
+
+    // @bodyshell-example explained-button
+    let create = if typed.trim().is_empty() {
+        controls::explained_button("demo-create", p, tr("Create the account"), tr("Type a first name in the field below: the button can then be pressed."))
+    } else {
+        controls::button("demo-create", p, tr("Create the account"), press(cx, tr_key("Create the account")))
+    };
+    let explained = controls::card(p, L::Ban, tr("Disabled button with its reason"), Some(tr("Point at it, or reach it with Tab, to read what is missing")), create);
     // @bodyshell-example-end
 
     // @bodyshell-example text-field
@@ -117,6 +134,19 @@ pub fn render(shell: &mut Shell, p: &Palette, window: &mut Window, cx: &mut Cont
         Some(Note::Hint(tr("A disabled field: it cannot be changed here").into())),
     );
     let text_fields = controls::panel(p).child(h_flex().flex_wrap().gap_4().items_start().child(div().w(px(260.)).child(name_field)).child(div().w(px(260.)).child(locked_field)));
+    // @bodyshell-example-end
+
+    // @bodyshell-example password-field
+    let password_short = (1..PASSWORD_MIN).contains(&password_len);
+    let password_note = if password_short {
+        Note::Error(tr_with("Too short: {count} of {min} characters", &[("count", &password_len), ("min", &PASSWORD_MIN)]).into())
+    } else {
+        Note::Hint(tr("The eye at its end shows what is typed").into())
+    };
+    let password_focus = shell.password_input.read(cx).focus_handle(cx);
+    let password_control = controls::password_field(p, &shell.password_input, tr("Password"), password_short, false);
+    let password_field = controls::field("demo-password-label", p, tr("Password"), password_focus, password_control, Some(password_note));
+    let password = controls::panel(p).child(div().w(px(260.)).child(password_field));
     // @bodyshell-example-end
 
     // @bodyshell-example textarea
@@ -168,6 +198,13 @@ pub fn render(shell: &mut Shell, p: &Palette, window: &mut Window, cx: &mut Cont
     );
     // @bodyshell-example-end
 
+    // @bodyshell-example radio-details
+    let choices = REPLACED.map(|(label, detail)| (tr(label), tr(detail)));
+    let details = controls::panel(p)
+        .child(div().text_sm().font_weight(FontWeight::MEDIUM).child(tr("When the name of a file is taken")))
+        .child(controls::radio_details("demo-replaced", p, tr("When the name of a file is taken"), &choices, replaced, pick(cx, |this, i: usize| this.demo.replaced = i)));
+    // @bodyshell-example-end
+
     // @bodyshell-example select
     let dropdown = controls::dropdown("demo-dropdown", p, choice, DROPDOWN_LABELS.iter().map(|l| SharedString::from(tr(l))).collect(), pick(cx, |this, i: usize| this.demo.choice = i), cx);
     let select = controls::card(p, L::Menu, tr("Drop-down list"), Some(tr("Enter, Space or Alt+Down opens it; the arrows and the first letters move in it")), dropdown);
@@ -212,7 +249,7 @@ pub fn render(shell: &mut Shell, p: &Palette, window: &mut Window, cx: &mut Cont
     let rename: MenuRun = Rc::new(press(cx, tr_key("Rename")));
     let rows = controls::by_folder(&TREE_FILES, &closed).into_iter().map(|row| {
         let icon = Icon::new(if row.file.is_some() { L::FileText } else { L::Folder }).size(px(14.)).text_color(p.text_secondary);
-        let face = h_flex().gap_2().items_center().child(icon).child(div().flex_1().min_w_0().truncate().text_sm().child(row.name.clone()));
+        let face = h_flex().gap_2().items_center().child(icon).child(div().flex_1().min_w_0().text_sm().child(controls::clipped_inside("name", p, row.name.clone())));
         let (path, folder, rename) = (row.path.clone(), row.path.clone(), rename.clone());
         let menu = move |_: &mut Window, _: &mut App| {
             let rename = rename.clone();
@@ -410,24 +447,55 @@ pub fn render(shell: &mut Shell, p: &Palette, window: &mut Window, cx: &mut Cont
     );
     // @bodyshell-example-end
 
+    // @bodyshell-example clipped-text
+    let name = |id: &'static str, name: &'static str| {
+        h_flex()
+            .gap_2()
+            .items_center()
+            .child(Icon::new(L::FileText).size(px(14.)).flex_shrink_0().text_color(p.text_secondary))
+            .child(div().flex_1().min_w_0().text_sm().child(controls::clipped(id, p, tr(name))))
+    };
+    let clipped = controls::panel(p)
+        .child(
+            v_flex()
+                .w(px(320.))
+                .max_w_full()
+                .gap_2()
+                .child(name("demo-clipped", tr_key("Minutes of the March meeting, with the budget, the people who came and the questions left for April.pdf")))
+                .child(name("demo-whole", tr_key("Budget.xlsx"))),
+        )
+        .child(div().text_xs().text_color(p.text_secondary).child(tr("Point at the name that is cut, or reach it with Tab, to read it whole. The one that fits is plain text.")));
+    // @bodyshell-example-end
+
     let dialogs = controls::panel(p).child(
         h_flex()
             .flex_wrap()
             .gap_2()
             .child(controls::button_of("demo-notice", p, ButtonKind::Standard, Some(L::AppWindow), tr("Open a dialog"), act(cx, |this, _| this.demo.notice_open = true)))
-            .child(controls::button_of("demo-dialog", p, ButtonKind::Standard, Some(L::RotateCcw), tr("Reset the demo"), act(cx, |this, _| this.dialog_open = true))),
+            .child(controls::button_of("demo-dialog", p, ButtonKind::Standard, Some(L::RotateCcw), tr("Reset the demo"), act(cx, |this, _| this.dialog_open = true)))
+            .child(controls::button_of(
+                "demo-delete",
+                p,
+                ButtonKind::Standard,
+                Some(L::Trash),
+                tr("Delete a photo"),
+                act(cx, |this, _| (this.demo.deleting, this.demo.with_copies) = (true, false)),
+            )),
     );
 
     vec![
-        controls::page_header(p, tr("Components"), tr("The 24 base controls and the tree, drawn on the palette with the look's shapes: smoothed corners, a sheen on the glass. Each one is a function of src/controls.rs or src/controls/.")),
+        controls::page_header(p, tr("Components"), tr("The 24 base controls and six more, drawn on the palette with the look's shapes: smoothed corners, a sheen on the glass. Each one is a function of src/controls.rs or src/controls/.")),
         controls::section(p, tr("Acting and typing")),
         buttons.into_any_element(),
+        explained,
         text_fields.into_any_element(),
+        password.into_any_element(),
         textarea.into_any_element(),
         controls::section(p, tr("Choosing")),
         checkboxes.into_any_element(),
         switch,
         radios,
+        details.into_any_element(),
         select,
         slider,
         tabs.into_any_element(),
@@ -449,6 +517,7 @@ pub fn render(shell: &mut Shell, p: &Palette, window: &mut Window, cx: &mut Cont
         cards.into_any_element(),
         separators.into_any_element(),
         group,
+        clipped.into_any_element(),
         v_flex().h(px(4.)).into_any_element(),
     ]
 }
@@ -470,6 +539,31 @@ pub fn confirm_dialog(p: &Palette, cx: &mut Context<Shell>) -> AnyElement {
         ButtonKind::Danger,
         close,
         confirm,
+        cx,
+    )
+    // @bodyshell-example-end
+}
+
+/// The dialog with an option of the Components page: delete a photo, and its copies with it (`with_copies`)?
+pub fn delete_dialog(p: &Palette, with_copies: bool, cx: &mut Context<Shell>) -> AnyElement {
+    let close = act(cx, |this, _| this.demo.deleting = false);
+    let delete = act(cx, |this, _| {
+        this.demo.deleting = false;
+        this.demo.last_action = if this.demo.with_copies { tr("Photo deleted, with its copies") } else { tr("Photo deleted; its copies stay") }.into();
+    });
+    // @bodyshell-example confirm-option
+    let copies = DialogOption::new(tr("Delete its copies too"), with_copies, act(cx, |this, _| this.demo.with_copies = !this.demo.with_copies))
+        .note(tr("Three copies are in the backup folder. Left unticked, they stay there."));
+    controls::confirm_option(
+        p,
+        tr("Delete the holiday photo?"),
+        tr("A photo that is deleted cannot be brought back."),
+        copies,
+        tr("Cancel"),
+        tr("Delete"),
+        ButtonKind::Danger,
+        close,
+        delete,
         cx,
     )
     // @bodyshell-example-end

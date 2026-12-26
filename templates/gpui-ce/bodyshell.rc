@@ -1,3 +1,7 @@
+// This file is UTF-8. Without this line it is read in the PC's own code page: an accent in the app's name comes out
+// wrong, and one in the project's path hides the icon from the build.
+#pragma code_page(65001)
+
 // App icon: id 1 is what GPUI loads for its windows.
 1 ICON "assets/bodyshell.ico"
 
@@ -12,6 +16,7 @@ BEGIN
   BEGIN
     BLOCK "040C04B0"
     BEGIN
+      VALUE "CompanyName", ""
       VALUE "FileDescription", "Bodyshell"
       VALUE "ProductName", "Bodyshell"
       VALUE "FileVersion", "0.1.0"
