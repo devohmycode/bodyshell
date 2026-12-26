@@ -15,6 +15,8 @@ from the default branch.
 - **A notification no longer covers the button that sends a message**: it stands above the bar at the foot of the page,
   in Conversation, Artifacts, Browser and Frosted glass. In a bar of your own, `controls::toasts_above` says where it
   is.
+- **A key pressed while an artifact or a plugin opens is no longer lost**, under Windows: while a web view was made, no
+  key reached the app.
 
 ## 0.9.0 — 2026-12-25
 

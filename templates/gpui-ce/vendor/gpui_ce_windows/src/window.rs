@@ -1,4 +1,5 @@
-// Changed by Bodyshell: a window says when its renderer could not be made (see `THIRD_PARTY_NOTICES.md`).
+// Changed by Bodyshell: a window says when its renderer could not be made, and knows the keys that were read (see
+// `THIRD_PARTY_NOTICES.md`).
 #![deny(unsafe_op_in_unsafe_fn)]
 
 use std::{
@@ -60,6 +61,8 @@ pub struct WindowsWindowState {
     pub pending_surrogate: Cell<Option<u16>>,
     pub last_reported_modifiers: Cell<Option<Modifiers>>,
     pub last_reported_capslock: Cell<Option<Capslock>>,
+    /// Bodyshell: whether GPUI's loop has read the key that Windows is about to give to the window.
+    pub keydown_read: Cell<bool>,
     pub hovered: Cell<bool>,
     pub last_visibility: Cell<Option<WindowVisibility>>,
     pub direct_manipulation: DirectManipulationHandler,
@@ -174,6 +177,7 @@ impl WindowsWindowState {
             pending_surrogate: Cell::new(pending_surrogate),
             last_reported_modifiers: Cell::new(last_reported_modifiers),
             last_reported_capslock: Cell::new(last_reported_capslock),
+            keydown_read: Cell::new(false),
             hovered: Cell::new(hovered),
             last_visibility: Cell::new(None),
             renderer: RefCell::new(renderer),

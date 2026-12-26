@@ -137,9 +137,9 @@ window once for each glass, which `vendor/gpui_ce_windows` changes.
   matches an older GPUI Kit than the one published for GPUI (0.12). `Cargo.toml` renames it `gpui-kit`, so the code keeps its
   `gpui_kit::…` paths.
 - The exact versions are in `Cargo.lock`. Moving to a newer gpui-ce may need touch-ups.
-- `vendor/gpui_ce_windows` is the Windows platform of gpui-ce 0.3.0 with three changes (`THIRD_PARTY_NOTICES.md` says
+- `vendor/gpui_ce_windows` is the Windows platform of gpui-ce 0.3.0 with four changes (`THIRD_PARTY_NOTICES.md` says
   which), and `[patch.crates-io]` in `Cargo.toml` puts it in the place of the published one. To move to another
-  version, make the three changes again in its `gpui_ce_windows`, or take out the folder and the patch.
+  version, make the four changes again in its `gpui_ce_windows`, or take out the folder and the patch.
 - Under Windows, GPUI Kit's `TitleBar` moves the window itself as soon as the pointer moves one pixel after a press,
   even on its buttons: a click on the close box moved the window instead of closing it (the box stayed red), and the
   double click never reached the system. `src/chrome.rs` draws the bar without that move and lets the system do it
@@ -172,7 +172,7 @@ Coming from GPUI: `deferred(…).with_priority(n)` is `deferred(…).priority(n)
 | What depends on the system: materials, animations, dark frame | `src/platform.rs` |
 | Icon and name in the Windows executable, its libraries taken from Windows' own folder | `build.rs`, `bodyshell.rc`, `assets/bodyshell.ico` |
 | Static linking of the C runtime under Windows | `.cargo/config.toml` |
-| gpui-ce's Windows platform with three changes: the blur worked out where it shows, a web view above the scene, the processor when the graphics card refuses to draw | `vendor/gpui_ce_windows` |
+| gpui-ce's Windows platform with four changes: the blur worked out where it shows, a web view above the scene, the processor when the graphics card refuses to draw, the keys pressed while a web view is made | `vendor/gpui_ce_windows` |
 <!-- @bodyshell:if agents -->
 
 The `agents` module adds:

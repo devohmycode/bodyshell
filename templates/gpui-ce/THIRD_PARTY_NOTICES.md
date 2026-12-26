@@ -53,13 +53,14 @@ The AI agents' pages (the HTML artifacts and the chat's code blocks) add:
 <!-- @bodyshell:end -->
 
 `vendor/gpui_ce_windows` is gpui_ce_windows 0.3.0 (Apache-2.0, its licence in `vendor/gpui_ce_windows/LICENSE-APACHE`)
-with three changes. In `src/directx_renderer.rs`, a backdrop blur is only worked out where it shows, with the pixels
+with four changes. In `src/directx_renderer.rs`, a backdrop blur is only worked out where it shows, with the pixels
 around it that it reads (`src/blur_region.rs`, new, declared in `src/gpui_windows.rs`), instead of on the whole window
 for each glass; and `CreateTargetForHwnd(hwnd, false)` instead of `true` puts GPUI's DirectComposition tree below the
-window's child windows, so that a web view set in the window is not drawn under it. And Windows' software adapter draws
+window's child windows, so that a web view set in the window is not drawn under it. Windows' software adapter draws
 when the graphics card refuses the first window (`src/platform.rs`, `src/window.rs`) or is lost while a window is open
 (`src/events.rs`, `src/directx_renderer.rs`), or from the start with the environment variable
-`GPUI_SOFTWARE_RENDERER=1` (`src/directx_devices.rs`).
+`GPUI_SOFTWARE_RENDERER=1` (`src/directx_devices.rs`). And a key that another message loop than GPUI's reads, such as
+WebView2's while it makes a view, is no longer lost (`src/events.rs`, `src/platform.rs`, `src/window.rs`).
 
 gpui-ce is a community fork of GPUI, Zed's UI framework (Apache-2.0, https://github.com/zed-industries/zed), and
 gpui_ce_kit a port of GPUI Kit (Apache-2.0, https://github.com/longbridge/gpui-kit). The full list of crates in a
