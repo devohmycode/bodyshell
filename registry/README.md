@@ -10,7 +10,7 @@ projects that were not made by `create-bodyshell`:
 | [`vue/`](vue/registry.json) | 129 | `npx shadcn-vue@latest add` | a Vue project set up with shadcn-vue |
 | [`svelte/`](svelte/registry.json) | 71 | `npx shadcn-svelte@latest add` | a Svelte or SvelteKit project set up with shadcn-svelte |
 | [`gpui/`](gpui/registry.json) | 24, and the base item | `npx create-bodyshell add` | a Rust project that depends on `gpui-kit` 0.12 ([how](#installing-a-gpui-component)) |
-| [`gpui-ce/`](gpui-ce/registry.json) | 31, and the base item | `npx create-bodyshell add` | a Rust project that depends on `gpui_ce_kit` 0.3 ([how](#installing-a-gpui-ce-component)) |
+| [`gpui-ce/`](gpui-ce/registry.json) | 36, and the base item | `npx create-bodyshell add` | a Rust project that depends on `gpui_ce_kit` 0.3 ([how](#installing-a-gpui-ce-component)) |
 | [`pyside/`](pyside/registry.json) | 24, and the base item | `npx create-bodyshell add` | a Python project, set up with uv, that depends on PySide6 6.12 ([how](#installing-a-pyside-component)) |
 | [`slint/`](slint/registry.json) | 24, and the base item | `npx create-bodyshell add` | a Rust project that depends on Slint 1.19.1 ([how](#installing-a-slint-component)) |
 | [`zgx/`](zgx/registry.json) | 24, and the base item | `npx create-bodyshell add` | a Rust app on zgx with its interface in Luau ([how](#installing-a-zgx-component)) |
@@ -503,8 +503,9 @@ shadcn does not know how to install, on Angular's npm packages. Its items are na
 
 ### Installing a gpui-ce component
 
-[`gpui-ce/`](gpui-ce/registry.json) holds the base item and 31 components: the 24 base components of
-[docs/gui-components.md](../docs/gui-components.md) and the tree (in `src/controls/`), the five agent components
+[`gpui-ce/`](gpui-ce/registry.json) holds the base item and 36 components: the 24 base components of
+[docs/gui-components.md](../docs/gui-components.md) and six more controls (`tree`, `clipped-text`, `explained-button`,
+`password-field`, `radio-details` and `confirm-option`), all in `src/controls/`, the five agent components
 (`conversation`, `composer`, `markdown`, `usage` and `provider-identity`, in `src/ai/`) and `agent-look`, which those
 five share.
 `npx create-bodyshell list --stack gpui-ce --components` lists them; each has a page in
@@ -517,7 +518,7 @@ say `npx create-bodyshell`.
 
 #### In a project made by create-bodyshell
 
-Every profile already has the base, the 24 base components and `agent-look`, which belong to the template's core; the
+Every profile already has the base, the controls and `agent-look`, which belong to the template's core; the
 `minimal` profile lacks the five agent components, which belong to its `agents` module. Commit, then, at the root of
 the project:
 

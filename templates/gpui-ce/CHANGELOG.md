@@ -5,6 +5,18 @@ from the default branch.
 
 ## Unreleased
 
+### Added
+
+- **Five controls**, each shown on the Components page and each installed alone if you wish:
+  - `controls::clipped`, a line of text that ends with "…" where the room runs out: hover, or the Tab key, shows it
+    whole. `controls::clipped_inside` is for the text of a row or of a button.
+  - `controls::explained_button`, a disabled button that says why, on hover and on the Tab key.
+  - `controls::password_field`, a text field that hides what is typed, with a button that shows it.
+  - `controls::radio_details`, a radio group with a line of explanation under each choice.
+  - `controls::confirm_option`, a confirm dialog with a check box for what goes with the action.
+- **A tooltip for a control of your own**: `controls::explained` makes it a stop of the Tab key, with a text that hover
+  and the keyboard both show, and `controls::tip` puts a long text on several lines.
+
 ### Fixed
 
 - **The page of a plugin or of an artifact opens in a minimized window too**, under Windows. It stayed empty when the app

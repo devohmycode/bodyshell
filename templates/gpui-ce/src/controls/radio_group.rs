@@ -12,8 +12,8 @@ use super::focus::tab_stop;
 use super::keys::step;
 use crate::theme::{self, Palette};
 
-/// The look of one radio choice: its round box and its label.
-fn radio_face(p: &Palette, selected: bool, label: SharedString) -> Div {
+/// The look of one radio choice: its round box, then `words`.
+pub(super) fn radio_face(p: &Palette, selected: bool, words: Div) -> Div {
     let (accent, secondary) = (p.accent, p.text_secondary);
     // (the box of a choice not taken: cut into the glass, its rim that of the fields)
     let (field, edge) = (p.field_bg, p.field_edge);
@@ -38,20 +38,28 @@ fn radio_face(p: &Palette, selected: bool, label: SharedString) -> Div {
                 .when(!selected, |d| d.bg(field).border_color(edge).hover(move |s| s.border_color(secondary)))
                 .when(selected, |d| d.child(div().size(px(6.)).rounded_full().bg(p.accent_text))),
         )
-        .child(div().text_sm().child(label))
+        .child(words)
 }
 
 /// One choice among a few, all in sight: the group is one stop of the Tab key, and the arrows move the choice (coming
 /// round at the ends), Home and End go to the first and the last.
 pub fn radio_group(id: &'static str, p: &Palette, labels: &[impl Into<SharedString> + Clone], chosen: usize, pick: impl Fn(usize, &mut Window, &mut App) + 'static) -> AnyElement {
+    let faces = labels.iter().enumerate().map(|(i, label)| {
+        let label: SharedString = label.clone().into();
+        radio_face(p, i == chosen, div().text_sm().child(label.clone())).id((id, i)).aria_label(label)
+    });
+    tab_stop(group_of(id, p, faces.collect(), chosen, pick).flex_wrap().gap_4()).into_any_element()
+}
+
+/// The group whose choices look like `faces`, each with an id and a name, before the keyboard reaches it: its keys, and
+/// what assistive technology reads.
+pub(super) fn group_of(id: &'static str, p: &Palette, faces: Vec<Stateful<Div>>, chosen: usize, pick: impl Fn(usize, &mut Window, &mut App) + 'static) -> Stateful<Div> {
     let pick = Rc::new(pick);
-    let (len, ring) = (labels.len(), focus_ring(p));
+    let (len, ring) = (faces.len(), focus_ring(p));
     let key_pick = pick.clone();
-    let group = h_flex()
+    h_flex()
         .id(id)
         .role(Role::RadioGroup)
-        .flex_wrap()
-        .gap_4()
         .p_1()
         .rounded(theme::radius_sm()).rounded_smoothing(theme::smoothing())
         .border_1()
@@ -68,18 +76,13 @@ pub fn radio_group(id: &'static str, p: &Palette, labels: &[impl Into<SharedStri
                 cx.stop_propagation();
             }
         })
-        .children(labels.iter().enumerate().map(|(i, label)| {
-            let (pick, label): (_, SharedString) = (pick.clone(), label.clone().into());
-            let on = i == chosen;
-            radio_face(p, on, label.clone())
-                .id((id, i))
-                .role(Role::RadioButton)
+        .children(faces.into_iter().enumerate().map(|(i, face)| {
+            let (pick, on) = (pick.clone(), i == chosen);
+            face.role(Role::RadioButton)
                 .aria_toggled(toggled(on))
-                .aria_label(label)
                 .aria_position_in_set(i + 1)
                 .aria_size_of_set(len)
                 .when(on, |d| d.aria_active_descendant())
                 .on_click(move |_, window, cx| pick(i, window, cx))
-        }));
-    tab_stop(group).into_any_element()
+        }))
 }

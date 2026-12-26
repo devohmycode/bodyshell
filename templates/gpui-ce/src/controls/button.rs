@@ -193,11 +193,17 @@ pub fn icon_button(id: impl Into<ElementId>, p: &Palette, icon: L, tip: impl Int
 /// A small button with only an icon and no fill of its own, for an island or a title bar.
 pub fn bar_button(id: impl Into<ElementId>, p: &Palette, icon: L, tip: impl Into<SharedString>, run: impl Fn(&mut Window, &mut App) + 'static) -> AnyElement {
     let tip: SharedString = tip.into();
+    let face = bar_face(id, p, icon, tip.clone()).tooltip(move |w, cx| Tooltip::new(tip.clone()).build(w, cx)).on_click(move |_, window, cx| run(window, cx));
+    tab_stop(face).into_any_element()
+}
+
+/// The face of a small button named `name`, without its tooltip nor what it does.
+pub(super) fn bar_face(id: impl Into<ElementId>, p: &Palette, icon: L, name: SharedString) -> Stateful<Div> {
     let (hover, ring) = (p.secondary_hover, focus_ring(p));
-    let face = div()
+    div()
         .id(id)
         .role(Role::Button)
-        .aria_label(tip.clone())
+        .aria_label(name)
         .size(px(26.))
         .flex()
         .flex_shrink_0()
@@ -209,10 +215,7 @@ pub fn bar_button(id: impl Into<ElementId>, p: &Palette, icon: L, tip: impl Into
         .border_color(transparent_black())
         .hover(move |s| s.bg(hover))
         .focus_visible(move |s| s.border_color(ring))
-        .tooltip(move |w, cx| Tooltip::new(tip.clone()).build(w, cx))
         .child(Icon::new(icon).size(px(15.)).text_color(p.text_secondary))
         // (a bar under it may drag the window: the press stays here)
         .on_mouse_down(MouseButton::Left, |_, _, cx| cx.stop_propagation())
-        .on_click(move |_, window, cx| run(window, cx));
-    tab_stop(face).into_any_element()
 }

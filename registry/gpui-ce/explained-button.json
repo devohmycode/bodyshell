@@ -1,0 +1,46 @@
+{
+  "$schema": "https://raw.githubusercontent.com/devohmycode/bodyshell/main/packages/create-bodyshell/schema/registry-item.native.schema.json",
+  "name": "explained-button",
+  "type": "registry:ui",
+  "title": "Disabled button with its reason",
+  "description": "A button that cannot be pressed and says why in its tooltip, on hover and on the Tab key, which reaches it (`explained_button`).",
+  "categories": [
+    "core"
+  ],
+  "toolkit": {
+    "crate": "gpui_ce_kit",
+    "version": "0.3.0"
+  },
+  "registryDependencies": [
+    "base",
+    "tooltip"
+  ],
+  "register": [
+    {
+      "file": "src/controls.rs",
+      "anchor": "pub use common::{MenuRun, focus_ring, with_field_edge};",
+      "line": "mod explained_button;"
+    },
+    {
+      "file": "src/controls.rs",
+      "anchor": "mod explained_button;",
+      "line": "pub use explained_button::explained_button;",
+      "continues": true
+    }
+  ],
+  "docs": "Disabled button with its reason is in src/controls/explained_button.rs. Its page: https://github.com/devohmycode/bodyshell/blob/main/registry/gpui-ce/docs/explained-button.md",
+  "meta": {
+    "template": "gpui-ce",
+    "module": "core",
+    "components": [
+      "tooltip"
+    ]
+  },
+  "files": [
+    {
+      "path": "src/controls/explained_button.rs",
+      "content": "//! A button that cannot be pressed, and says why: a disabled button alone leaves the person to guess what is missing.\n\nuse gpui_kit::*;\n\nuse super::common::focus_ring;\nuse super::explained;\nuse crate::theme::{self, Palette};\n\n/// A button that cannot be pressed, with the reason `why` in its tooltip. The Tab key reaches it, for the keyboard to read\n/// the reason too; Enter and Space do nothing. It is as large as the standard button, and keeps the focus when that one\n/// takes its place under the same `id`.\n///\n/// Say what to do rather than what is wrong: \"Type a name first\". A reason that everyone must read has its place in the\n/// page, not in a tooltip.\npub fn explained_button(id: impl Into<ElementId>, p: &Palette, label: impl Into<SharedString>, why: impl Into<SharedString>) -> AnyElement {\n    let (label, why): (SharedString, SharedString) = (label.into(), why.into());\n    let ring = focus_ring(p);\n    let face = div()\n        .id(id)\n        .role(Role::Button)\n        .aria_label(label.clone())\n        .aria_description(why.clone())\n        .aria_disabled(true)\n        .h(px(32.))\n        .px_3()\n        .flex()\n        .flex_shrink_0()\n        .items_center()\n        .rounded(theme::radius_sm()).rounded_smoothing(theme::smoothing())\n        .border_1()\n        .border_color(transparent_black())\n        .focus_visible(move |s| s.border_color(ring))\n        // (greyed by its colours: an opacity would grey the ring too)\n        .bg(p.secondary_bg.opacity(0.4))\n        .text_color(p.text.opacity(0.4))\n        .text_sm()\n        .font_weight(FontWeight::MEDIUM)\n        .whitespace_nowrap()\n        .child(label);\n    explained(face, p, why).into_any_element()\n}\n",
+      "target": "src/controls/explained_button.rs"
+    }
+  ]
+}

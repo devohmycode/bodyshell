@@ -755,17 +755,22 @@ npx create-bodyshell add code-block prompt-input --json       # in a project, it
 | `button` | core | Primary, standard, accent, subtle and danger looks, disabled, with an icon or an icon alone named by its tooltip, one that starts something then stops it; Enter and Space press it (`button`, `button_of`, `run_button`, `icon_button`, `disabled_button`). |
 | `card` | core | A framed group on the cards' surface: a title, content and actions (`card_with`), or a setting row (`card`, `panel`). |
 | `checkbox` | core | On, off or mixed, its label toggles it too; Space ticks it (`checkbox`, `checkbox_of`). |
+| `clipped-text` | core | A line of text that ends with an ellipsis where the room runs out: its whole text then shows on hover, and while the Tab key is on it; one that fits is plain text (`clipped`, and `clipped_inside` for the text of a row or of a button). |
 | `collapsible` | core | A card whose header shows or hides what is under it: a click, Enter or Space; read as expanded or not (`expander`, `sub`). |
 | `composer` | agents | Where a prompt is written: files with @ and commands or skills with /, in a panel the arrows move in; chips in its footer, and the model and effort picker (`composer::token_at`, `composer::mention_panel`, `composer::model_picker`). |
 | `confirm-dialog` | core | A dialog that asks before an action: the focus on the safe answer, the other in the danger colour when it cannot be undone, Escape cancels (`confirm_dialog`). |
+| `confirm-option` | core | A confirm dialog with a check box under its text, for what goes with the action, and a line that says what it means; the focus is still on the safe answer first (`confirm_option`, `DialogOption`). |
 | `conversation` | agents | A session with an agent: the person's bubble with its mentions, the thinking, the tools it ran and their output, changes to accept or reject, a command to approve, delegated sub-agents, the working line, a reply's actions and an artifact's card (`chat::approval`, `chat::activity`, `chat::changes`). |
 | `dialog` | core | A glass card over the dimmed window: the focus stays among its buttons, Escape closes it, the focus goes back where it was (`dialog`, `dialog_with`, `dialog_button`). |
 | `dropdown-menu` | core | A menu opened from a button: icons, keys, a ticked item, a disabled one and lines; the arrows move, Enter chooses, Escape closes (`dropdown_menu`, `menu_button`). |
 | `empty-state` | core | What a page shows while it has nothing yet: an icon, a title, a text and an optional action (`empty_state`). |
+| `explained-button` | core | A button that cannot be pressed and says why in its tooltip, on hover and on the Tab key, which reaches it (`explained_button`). |
 | `list` | core | Items with one or several selected, in the accent: the arrows, Home, End and the first letters move, Enter or a double click opens (`list`, `Selection`). |
 | `markdown` | agents | A little Markdown drawn on the palette: headings, paragraphs, numbered, bulleted and task lists, quotes, code blocks and rules, with bold and code within a line (`markdown::render`, `markdown::line`). |
+| `password-field` | core | One line of text round a GPUI Kit `InputState`, hidden as it is typed, with a button that shows it, then hides it again; for a form field, as the text field (`password_field`). |
 | `progress-bar` | core | How far a task has gone, with its value, or a stretch that runs along it while the total is unknown (`progress_bar`). |
 | `provider-identity` | agents | The providers and agents an AI interface names, each with its mark and colours of its own: a tile, a chip, a dot, a chart series, worn in the text's ink when colours are off; the models with their prices (`provider::tile`, `provider::chip`, `provider::set_colored`). |
+| `radio-details` | core | One choice among a few, each on a line of its own with what it does under it; the keys are those of the radio group (`radio_details`). |
 | `radio-group` | core | One choice among a few: one Tab stop for the group, the arrows move the choice (`radio_group`). |
 | `select` | core | One value from a glass list: Enter, Space or Alt+Down opens it, the arrows and the first letters move in it, Escape closes it without a change (`dropdown`). |
 | `separator` | core | A hairline between groups, across or down (`separator`, `separator_vertical`). |
@@ -777,7 +782,7 @@ npx create-bodyshell add code-block prompt-input --json       # in a project, it
 | `text-field` | core | One line of text round a GPUI Kit `InputState`, in a form field: label that focuses it, placeholder, hint or error under it, disabled (`field`, `text_input`, `text_field`). |
 | `textarea` | core | Several lines round a GPUI Kit `TextareaState`: it grows with its text up to a height, then scrolls; same label, hint and error as the text field (`textarea`). |
 | `toast` | core | A notification on glass at the foot of the window, in a tone, with an optional action: it goes away after the time chosen or stays while hovered, an error stays until it is closed, a long one opens whole on a click and is copied; it stands above a bar at the foot of the page that says where it is; it never takes the focus and is read out (`toast`, `toast_layer`, `toasts_above`). |
-| `tooltip` | core | A short text about a control, on hover and on keyboard focus after a short delay; Escape hides it (`tooltip_button`, and GPUI Kit's `Tooltip` on every icon button). |
+| `tooltip` | core | A short text about a control, on hover and on keyboard focus after a short delay; Escape hides it (`tooltip_button`, `explained` for a control of your own, `tip` for a long text, and GPUI Kit's `Tooltip` on every icon button). |
 | `tree` | core | Rows that hold others, opened and closed: one stop of the Tab key, where the arrows, Home, End and the first letters move, Enter chooses and the Menu key opens a row's menu; a list of files is put by folder (`tree`, `TreeRow`, `by_folder`). |
 | `usage` | agents | How much of a plan or a context is used: a meter with its pace, a quota card and banner, a ring, turning amber then red as it fills (`usage::meter`, `usage::meter_card`, `usage::context_ring`). |
 
