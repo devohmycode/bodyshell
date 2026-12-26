@@ -1135,8 +1135,8 @@ impl Render for Shell {
         // @bodyshell:if agents
         let consent = pages::plugins::consent_dialog(self, &p, cx);
         let plugin_overlays = crate::plugins::overlays(self, &p, cx);
-        self.artifacts.preview.end_frame(cx);
-        self.plugins.end_frame(cx);
+        self.artifacts.preview.end_frame(window, cx);
+        self.plugins.end_frame(window, cx);
         // @bodyshell:end
         let restoring_look = pages::appearance::question(self, &p, cx);
         let palette = command_palette::overlay(self, &p, window, cx);

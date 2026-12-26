@@ -65,7 +65,7 @@ pub struct WebPane {
     wanted: bool,
     /// Whether it draws something in the page's place, under a menu or a dialog.
     covered: bool,
-    /// Whether the page had the keyboard when a shortcut was pressed (see `crate::artifacts::web_keys`).
+    /// Whether the page waits for the keyboard (see `crate::artifacts::web_keys`).
     keyboard: Rc<Cell<bool>>,
     /// When the page's bridge said it started (`ui/notifications/initialized`).
     pub ready: Option<Instant>,
@@ -193,13 +193,13 @@ impl WebPane {
     }
 
     /// Shows the view when the frame drew it, hides it otherwise.
-    pub fn end_frame(&mut self, cx: &mut App) {
+    pub fn end_frame(&mut self, window: &Window, cx: &mut App) {
         #[cfg(any(windows, target_os = "macos"))]
         if let Some(view) = &self.view {
-            crate::artifacts::web_keys::settle(view, self.wanted, self.covered, &self.keyboard, cx);
+            crate::artifacts::web_keys::settle(view, self.wanted, self.covered, &self.keyboard, window, cx);
         }
         #[cfg(not(any(windows, target_os = "macos")))]
-        let _ = cx;
+        let _ = (window, cx);
     }
 
     /// Whether the view shows now.
@@ -229,8 +229,12 @@ impl WebPane {
     pub fn element(&mut self, key: &str, p: &Palette, covered: bool, window: &mut Window, cx: &mut Context<Shell>) -> AnyElement {
         #[cfg(any(windows, target_os = "macos"))]
         {
-            if self.view.is_none() && self.failure.is_none() && !self.making {
-                self.start_making(key, p, window, cx);
+            if self.view.is_none() && self.failure.is_none() {
+                // (under Windows, a page takes the keyboard as it opens)
+                self.keyboard.set(cfg!(windows));
+                if !self.making {
+                    self.start_making(key, p, window, cx);
+                }
             }
             if let Some(view) = &self.view {
                 if covered {
@@ -308,6 +312,8 @@ impl WebPane {
         self.making = false;
         match made {
             Ok((webview, context)) => {
+                #[cfg(windows)]
+                crate::artifacts::preview::fit_scale(&webview, window);
                 self.view = Some(cx.new(|cx| gpui_webview::WebView::new(webview, window, cx)));
                 self._context = Some(context);
                 self.made_at = Some(Instant::now());
@@ -366,6 +372,8 @@ fn make_view(
     let nowhere = wry::Rect { position: wry::dpi::LogicalPosition::new(0.0, 0.0).into(), size: wry::dpi::LogicalSize::new(0.0, 0.0).into() };
     let builder = wry::WebViewBuilder::new_with_web_context(&mut context)
         .with_bounds(nowhere)
+        // (asked for as it is made, the keyboard is refused in a minimized window, and there is no view at all)
+        .with_focused(false)
         .with_background_color(background)
         .with_initialization_script(BRIDGE)
         .with_custom_protocol(scheme.to_string(), move |_, request| respond(&served.borrow(), request.uri().path()))

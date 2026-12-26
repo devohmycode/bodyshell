@@ -10,22 +10,23 @@
 
 use std::cell::Cell;
 
-use gpui_kit::{App, Entity};
+use gpui_kit::{App, Entity, Window};
 
-/// Shows the view that a frame drew, or hides it. The keyboard goes back to a page that had it when a shortcut was
-/// pressed, once what the shortcut opened over the page (`covered`: the palette, a dialog) is closed.
-pub fn settle(view: &Entity<gpui_webview::WebView>, drawn: bool, covered: bool, keyboard: &Cell<bool>, cx: &mut App) {
+/// Shows the view that a frame drew, or hides it. A page that waits for the keyboard (`keyboard`: it opens, or had it when
+/// a shortcut was pressed) gets it as soon as it shows, once what lies over it (`covered`: the palette, a dialog) is closed.
+pub fn settle(view: &Entity<gpui_webview::WebView>, drawn: bool, covered: bool, keyboard: &Cell<bool>, window: &Window, cx: &mut App) {
     view.update(cx, |v, _| {
         if drawn && !v.visible() {
             v.show();
-            if keyboard.get() {
-                let _ = v.raw().focus();
-            }
         } else if !drawn && v.visible() {
             v.hide();
         }
+        // (it would bring the window in front of the one the person has gone to: the page waits for them to come back)
+        if drawn && keyboard.get() && window.is_window_active() && v.raw().focus().is_ok() {
+            keyboard.set(false);
+        }
     });
-    if !covered {
+    if !drawn && !covered {
         keyboard.set(false);
     }
 }

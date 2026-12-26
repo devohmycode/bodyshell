@@ -3,6 +3,16 @@
 What changes in the gpui-ce template. A release is tagged `gpui-ce-v<version>`; until the first one, projects are made
 from the default branch.
 
+## Unreleased
+
+### Fixed
+
+- **The page of a plugin or of an artifact opens in a minimized window too**, under Windows. It stayed empty when the app
+  started minimized, and an agent that called a plugin's tool then got no answer. With two screens of different scales,
+  it no longer comes back too large either.
+- **A page that opens no longer takes the keyboard from another window**, under Windows: it waits until you come back to
+  the app. A plugin's tool that an agent calls leaves the keyboard where you type.
+
 ## 0.9.1 — 2026-12-26
 
 ### Changed
