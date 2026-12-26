@@ -17,7 +17,8 @@ npx create-bodyshell verify    # after every change: types, build, lint, colour 
 <!-- @bodyshell:end -->
 
 `verify` runs the checks that `bodyshell.json` lists, then checks that every text stays readable on what it stands
-on. A change is done when it passes; `--json` gives its result to a program.
+on and that the edge of a field can be seen (`docs/tokens.md`, 3:1 at least). A change is done when it passes;
+`--json` gives its result to a program.
 <!-- @bodyshell:if gallery -->
 
 With the gallery, `verify` also runs `npm run test:components`: the 24 base components of the Components page,
@@ -28,7 +29,8 @@ gallery keeps them passing; `tests/components/gallery.ts` says where each sample
 ## Where things are
 
 - Colour tokens, light under `:root` and dark under `.dark`: `src/index.css`. `docs/tokens.md` lists each one with
-  its role, its values and the pairs that must stay readable; `tokens.json` holds the same for tools.
+  its role, its values, the pairs that must stay readable and the edges that must be seen; `tokens.json` holds the
+  same for tools.
 - The other bundled themes: `src/theme/`.
 - Every text, in English and French: `src/i18n/en.ts` and `src/i18n/fr.ts`, typed after `en.ts`.
 - Pages, routes and navigation: `src/pages/`, `src/router.ts`, `PAGES` in `src/Sidebar.tsx`.
@@ -63,8 +65,8 @@ gallery keeps them passing; `tests/components/gallery.ts` says where each sample
 1. Every text the interface shows is a message of `src/i18n/en.ts` and `src/i18n/fr.ts`, in both languages; never
    a literal in a component.
 2. Colours come from the tokens, through Tailwind classes such as `bg-background`, `text-muted-foreground` or
-   `border-border`; never a written colour. A new text on a background must stay readable: `verify` fails below
-   3:1 for the pairs of `docs/tokens.md`.
+   `border-border`; never a written colour. A new text on a background must stay readable, and the edge of a
+   new field be seen (`border-input`): `verify` fails below 3:1 for what `docs/tokens.md` lists.
 3. Never edit `bodyshell.json` by hand: create-bodyshell writes it, and `add` and `verify` read it.
 4. Keep the template's shape: one component per file in `src/components/ui/`, opened by a comment that says what
    it is; one page per file in `src/pages/`.

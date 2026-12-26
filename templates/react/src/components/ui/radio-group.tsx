@@ -51,7 +51,7 @@ function RadioGroup({
               value={option.value}
               disabled={option.disabled === true}
               {...(option.description === undefined ? {} : { "aria-describedby": note })}
-              className="mt-0.5 grid size-4 shrink-0 place-items-center rounded-full border border-input transition-colors outline-none focus-visible:ring-3 focus-visible:ring-ring/50 data-checked:border-primary data-disabled:opacity-50 dark:bg-input/30"
+              className="mt-0.5 grid size-4 shrink-0 place-items-center rounded-full border border-input transition-colors outline-none focus-visible:ring-3 focus-visible:ring-ring/50 data-checked:border-primary data-disabled:opacity-50 dark:bg-foreground/4"
             >
               <Radio.Indicator className="size-2 rounded-full bg-primary" />
             </Radio.Root>

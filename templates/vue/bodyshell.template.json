@@ -513,6 +513,7 @@
       "--muted": "Secondary text",
       "--icon": "Icons",
       "--line": "Borders and separators",
+      "--field-line": "Edge of fields, check boxes and round options, and the track of a switch that is off",
       "--accent": "Accent",
       "--accent-fg": "Text on the accent",
       "--input": "Background of fields and buttons",
@@ -533,6 +534,11 @@
       ["--danger", "--panel"],
       ["--success", "--panel"],
       ["--warning", "--panel"]
+    ],
+    "edges": [
+      ["--field-line", "--bg"],
+      ["--field-line", "--panel"],
+      ["--field-line", "--nested"]
     ]
   },
   "components": {

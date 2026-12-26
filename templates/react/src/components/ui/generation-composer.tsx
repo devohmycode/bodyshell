@@ -148,7 +148,7 @@ function GenerationComposer({
     <div
       data-slot="generation-composer"
       className={cn(
-        "grid gap-2 rounded-xl border bg-card p-2.5 text-card-foreground shadow-xs focus-within:ring-3 focus-within:ring-ring/30",
+        "grid gap-2 rounded-xl border border-input bg-card p-2.5 text-card-foreground shadow-xs focus-within:ring-3 focus-within:ring-ring/30",
         className,
       )}
     >

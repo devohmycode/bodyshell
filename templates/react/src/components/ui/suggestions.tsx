@@ -27,7 +27,7 @@ function Suggestion({ className, type = "button", ...props }: React.ComponentPro
       data-slot="suggestion"
       type={type}
       className={cn(
-        "inline-flex h-7 items-center gap-1.5 rounded-full border bg-background px-3 text-[0.8rem] text-muted-foreground transition-colors outline-none hover:bg-muted hover:text-foreground focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 active:scale-[0.97] disabled:pointer-events-none disabled:opacity-50 dark:bg-input/30 [&_svg]:size-3.5 [&_svg]:shrink-0",
+        "inline-flex h-7 items-center gap-1.5 rounded-full border bg-background px-3 text-[0.8rem] text-muted-foreground transition-colors outline-none hover:bg-muted hover:text-foreground focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 active:scale-[0.97] disabled:pointer-events-none disabled:opacity-50 dark:bg-foreground/4 [&_svg]:size-3.5 [&_svg]:shrink-0",
         className,
       )}
       {...props}

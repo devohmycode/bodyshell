@@ -228,7 +228,7 @@ defineExpose({ insertChip, focus })
 
 <style scoped>
 .rich-text {
-  border: 1px solid hsl(var(--line));
+  border: 1px solid hsl(var(--field-line));
   border-radius: var(--radius);
   background: hsl(var(--input) / 70%);
   transition: border-color 0.15s ease-out;

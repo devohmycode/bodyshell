@@ -220,7 +220,7 @@ function submit() {
   height: 16px;
   align-items: center;
   justify-content: center;
-  border: 1px solid hsl(var(--fg) / 40%);
+  border: 1px solid hsl(var(--field-line));
   margin-top: 2px;
   background: hsl(var(--bg));
   transition:
@@ -266,7 +266,7 @@ function submit() {
 .question__other {
   height: 32px;
   padding: 0 10px;
-  border: 1px solid hsl(var(--input));
+  border: 1px solid hsl(var(--field-line));
   border-radius: var(--radius);
   background: transparent;
   color: inherit;

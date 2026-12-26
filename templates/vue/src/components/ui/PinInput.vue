@@ -86,7 +86,7 @@ function onUpdate(value: readonly unknown[]) {
   width: 36px;
   height: 40px;
   padding: 0;
-  border: 1px solid hsl(var(--line));
+  border: 1px solid hsl(var(--field-line));
   border-radius: var(--radius);
   background: hsl(var(--input) / 70%);
   color: hsl(var(--fg));

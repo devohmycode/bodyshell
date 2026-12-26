@@ -181,7 +181,7 @@ export function VisualEffectsSettings() {
                   onChange={(event) => set({ source: event.target.value })}
                   className="size-8 cursor-pointer rounded-md border border-input bg-transparent"
                 />
-                <label className="inline-flex h-8 cursor-pointer items-center rounded-lg border border-input px-2.5 text-sm">
+                <label className="inline-flex h-8 cursor-pointer items-center rounded-lg border px-2.5 text-sm">
                   <input
                     type="file"
                     accept="image/png,image/jpeg,image/webp,image/gif"

@@ -61,7 +61,7 @@ function NumberField({
         {...(format === undefined ? {} : { format })}
         {...(locale === undefined ? {} : { locale })}
       >
-        <NumberFieldPrimitive.Group className="flex h-8 w-40 items-center gap-0.5 rounded-lg border border-input px-0.5 transition-colors focus-within:border-ring focus-within:ring-3 focus-within:ring-ring/50 data-disabled:opacity-50 dark:bg-input/30">
+        <NumberFieldPrimitive.Group className="flex h-8 w-40 items-center gap-0.5 rounded-lg border border-input px-0.5 transition-colors focus-within:border-ring focus-within:ring-3 focus-within:ring-ring/50 data-disabled:opacity-50 dark:bg-foreground/4">
           <NumberFieldPrimitive.Decrement className={STEP} aria-label={labels.decrease}>
             <MinusIcon className="size-3.5" />
           </NumberFieldPrimitive.Decrement>

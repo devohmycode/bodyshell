@@ -20,7 +20,8 @@ npx create-bodyshell verify    # after every change: build, lint, messages, colo
 <!-- @bodyshell:end -->
 
 `verify` runs `npm run build`, `npm run lint` and `npm run check:messages`, as `bodyshell.json` lists them, then checks that every
-text stays readable on what it stands on. A change is done when it passes; `--json` gives its result to a program.
+text stays readable on what it stands on and that the edge of a field can be seen (`docs/tokens.md`, 3:1 at least).
+A change is done when it passes; `--json` gives its result to a program.
 <!-- @bodyshell:if gallery -->
 
 With the gallery, `verify` also runs `npm run test:components`: the 24 base components of the Components page,
@@ -31,8 +32,8 @@ gallery keeps them passing; `tests/components/gallery.ts` says where each sample
 ## Where things are
 
 - Colour tokens, as HSL triplets, light under `:root` and dark under `:root.dark`: `src/styles/theme.css`.
-  `docs/tokens.md` lists each one with its role, its values and the pairs that must stay readable; `tokens.json`
-  holds the same for tools.
+  `docs/tokens.md` lists each one with its role, its values, the pairs that must stay readable and the edges that must
+  be seen; `tokens.json` holds the same for tools.
 - Every text, in English and French: `src/i18n/en.ts` (the reference) and `src/i18n/fr.ts`, which must have the
   same keys; `vue-tsc` reports a missing one.
 - Pages and navigation: `src/pages/`, `src/components/HomeView.vue`, `src/router.ts`, `src/layouts/NavRail.vue`.
@@ -69,7 +70,8 @@ gallery keeps them passing; `tests/components/gallery.ts` says where each sample
 1. Every text the interface shows is a message of `src/i18n/en.ts` and `src/i18n/fr.ts`, in both languages; never
    a literal in a component or a template.
 2. Colours come from the tokens, as `hsl(var(--fg))` or `hsl(var(--fg) / 50%)`; never a written colour. A new text
-   on a background must stay readable: `verify` fails below 3:1 for the pairs of `docs/tokens.md`.
+   on a background must stay readable, and the edge of a new field be seen (`--field-line`): `verify` fails below
+   3:1 for what `docs/tokens.md` lists.
 3. Never edit `bodyshell.json` by hand: create-bodyshell writes it, and `add` and `verify` read it.
 4. Keep the template's shape: one component per file in `src/components/ui/`, styled with plain CSS
    (`<style scoped>`), no Tailwind; one page per file in `src/pages/`.

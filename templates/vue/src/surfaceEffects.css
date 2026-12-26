@@ -5,6 +5,7 @@
   --panel-fill: hsl(var(--panel));
   --panel-ink: hsl(var(--fg));
   --surface-line: hsl(var(--line));
+  --surface-field: hsl(var(--field-line));
 }
 
 html:root[data-surface-effect] :is(.app-card, .rail, .dialog__panel, [data-slot="glass-card"], [data-slot="glass-dialog"], .surface-example) {
@@ -44,6 +45,7 @@ html[data-glass-flat] * {
 }
 html[data-effects-off] {
   --surface-line: var(--panel-ink);
+  --surface-field: var(--panel-ink);
 }
 html[data-effects-off] :is(.toast,.sheet,.popup) {
   background-color: var(--panel-fill);
@@ -64,7 +66,7 @@ html[data-effects-off] [data-slot^="glass-"]:not([data-slot="glass-stage"]) {
 .surface-settings select {
   color: var(--panel-ink);
   background: var(--panel-fill);
-  border: 1px solid var(--surface-line);
+  border: 1px solid var(--surface-field);
   border-radius: 6px;
   padding: 5px 9px;
   margin-inline-start: auto;

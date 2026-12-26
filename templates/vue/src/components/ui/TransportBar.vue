@@ -229,7 +229,7 @@ function setEnd() {
   width: calc(12ch + 20px);
   height: 28px;
   padding: 0 6px;
-  border: 1px solid hsl(var(--line));
+  border: 1px solid hsl(var(--field-line));
   border-radius: var(--radius-sm);
   background: hsl(var(--input) / 70%);
   color: hsl(var(--fg));

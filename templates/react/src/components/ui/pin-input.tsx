@@ -63,7 +63,7 @@ function PinInput({
             ? { "aria-labelledby": firstLabel }
             : { "aria-label": labels.character(label, index + 1, length) })}
           placeholder="○"
-          className="size-10 rounded-lg border border-input bg-transparent text-center text-base tabular-nums transition-colors outline-none placeholder:text-muted-foreground/50 focus:border-ring focus:ring-3 focus:ring-ring/50 disabled:opacity-50 dark:bg-input/30"
+          className="size-10 rounded-lg border border-input bg-transparent text-center text-base tabular-nums transition-colors outline-none placeholder:text-muted-foreground/50 focus:border-ring focus:ring-3 focus:ring-ring/50 disabled:opacity-50 dark:bg-foreground/4"
         />
       ))}
     </OTPField.Root>

@@ -494,7 +494,7 @@
       "--warning": "Warnings",
       "--success": "Success",
       "--border": "Borders and separators",
-      "--input": "Field borders",
+      "--input": "Edge of fields, check boxes and round options, and the track of a switch that is off",
       "--ring": "Focus ring",
       "--sidebar": "Sidebar",
       "--sidebar-foreground": "Text in the sidebar",
@@ -528,6 +528,13 @@
       ["--destructive", "--background"],
       ["--success", "--background"],
       ["--warning", "--background"]
+    ],
+    "edges": [
+      ["--input", "--background"],
+      ["--input", "--card", "--background"],
+      ["--input", "--popover", "--background"],
+      ["--input", "--muted", "--background"],
+      ["--input", "--sidebar"]
     ]
   },
   "components": {

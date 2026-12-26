@@ -33,7 +33,7 @@ const emit = defineEmits<{
   padding: 2px;
   border: 0;
   border-radius: 999px;
-  background: hsl(var(--line));
+  background: hsl(var(--field-line));
   transition: background 0.15s ease;
 }
 

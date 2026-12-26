@@ -222,7 +222,7 @@ function ColorCard({
           setInvalid(false);
         }}
         className={cn(
-          "h-8 rounded-md border bg-background px-2 font-mono text-xs outline-none focus:border-foreground/40 pointer-coarse:text-base",
+          "h-8 rounded-md border border-input bg-background px-2 font-mono text-xs outline-none focus:border-ring pointer-coarse:text-base",
           invalid && "border-destructive",
         )}
       />

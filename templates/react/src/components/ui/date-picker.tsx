@@ -110,7 +110,12 @@ function DatePicker(props: DatePickerProps) {
   return (
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger
-        render={<Button variant="outline" className={cn("justify-start font-normal", className)} />}
+        render={
+          <Button
+            variant="outline"
+            className={cn("justify-start border-input font-normal dark:border-input", className)}
+          />
+        }
         disabled={disabled}
         data-slot="date-picker"
       >

@@ -33,6 +33,7 @@ As `src/styles/theme.css` sets them, light then dark: find a token there by its 
 | `--fg` | Text | `#23272f` (`222 14% 16%`) | `#c7c7c7` (`0 0% 78%`) |
 | `--muted` | Secondary text | `#636874` (`220 8% 42%`) | `#9e9e9e` (`0 0% 62%`) |
 | `--line` | Borders and separators | `#d8dadf` (`220 10% 86%`) | `#383b42` (`225 8% 24%`) |
+| `--field-line` | Edge of fields, check boxes and round options, and the track of a switch that is off | `#737a87` (`220 8% 49%`) | `#868a98` (`225 8% 56%`) |
 | `--accent` | Accent | `#4d616a` (`200 16% 36%`) | `#7f959f` (`198 14% 56%`) |
 | `--accent-fg` | Text on the accent | `#ffffff` (`0 0% 100%`) | `#060809` (`210 20% 3%`) |
 | `--icon` | Icons | `#595e69` (`220 8% 38%`) | `#9ca3ab` (`210 8% 64%`) |
@@ -57,3 +58,13 @@ As `src/styles/theme.css` sets them, light then dark: find a token there by its 
 | `--danger` | `--panel` | 5.59:1 | 4.71:1 |
 | `--success` | `--panel` | 5.25:1 | 5.99:1 |
 | `--warning` | `--panel` | 5:1 | 6.86:1 |
+
+## Edges of the controls
+
+What tells a control from what it stands on: below 3:1 it fails.
+
+| Edge | On | Light | Dark |
+| --- | --- | --- | --- |
+| `--field-line` | `--bg` | 3.95:1 | 4.79:1 |
+| `--field-line` | `--panel` | 4.34:1 | 4.22:1 |
+| `--field-line` | `--nested` | 4.05:1 | 4.59:1 |

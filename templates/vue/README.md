@@ -101,10 +101,12 @@ no Tailwind and no preprocessor.
 
 ## Theme
 
-`docs/tokens.md` lists every colour with its light and dark values, its line and the texts that must stay readable
-on it; `tokens.json` holds the same for tools, and `npx create-bodyshell verify` checks those pairs after a change.
+`docs/tokens.md` lists every colour with its light and dark values, its line, the texts that must stay readable on it
+and the edges that must be seen there; `tokens.json` holds the same for tools, and `npx create-bodyshell verify`
+checks both after a change.
 Every pair reaches 4.5:1 in both themes, since `--accent`, `--danger`, `--success` and `--warning` also colour text:
-keep it so when you change a colour.
+keep it so when you change a colour. The edge of a field, `--field-line`, is stronger than the 3:1 it needs: the
+overlay of the appearance settings lies over the whole window and softens every colour.
 
 Colours are HSL triplets in `src/styles/theme.css`, under `:root` for the light theme and `:root.dark` for the
 dark one. Use them as `hsl(var(--name))`, or `hsl(var(--name) / 50%)` for transparency.
@@ -115,6 +117,7 @@ dark one. Use them as `hsl(var(--name))`, or `hsl(var(--name) / 50%)` for transp
 | `--panel`, `--nested` | cards, the folded part of a card |
 | `--fg`, `--muted`, `--icon` | text, secondary text, icons |
 | `--line` | borders and separators |
+| `--field-line` | edge of fields, check boxes and round options, track of a switch that is off |
 | `--accent`, `--accent-fg` | accent and the text on it |
 | `--input` | background of fields and buttons |
 | `--danger`, `--success`, `--warning` | states |

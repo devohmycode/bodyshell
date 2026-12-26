@@ -41,7 +41,7 @@ function TabsList({
           "absolute left-0 -z-10 w-(--active-tab-width) translate-x-(--active-tab-left) motion-safe:transition-[translate,width] motion-safe:duration-200 motion-safe:ease-out",
           variant === "line"
             ? "-bottom-px h-0.5 rounded-full bg-primary"
-            : "top-1/2 h-(--active-tab-height) -translate-y-1/2 rounded-md bg-background shadow-sm ring-1 ring-foreground/5 dark:bg-input/60",
+            : "top-1/2 h-(--active-tab-height) -translate-y-1/2 rounded-md bg-background shadow-sm ring-1 ring-foreground/5 dark:bg-foreground/7",
         )}
       />
     </TabsPrimitive.List>

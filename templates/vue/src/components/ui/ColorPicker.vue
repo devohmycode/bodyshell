@@ -410,7 +410,7 @@ function onPresetKey(index: number, event: KeyboardEvent) {
 .color-card__field {
   height: 32px;
   padding: 0 8px;
-  border: 1px solid hsl(var(--line));
+  border: 1px solid hsl(var(--field-line));
   border-radius: var(--radius-sm);
   background: hsl(var(--bg));
   color: hsl(var(--fg));
@@ -420,7 +420,7 @@ function onPresetKey(index: number, event: KeyboardEvent) {
 }
 
 .color-card__field:focus {
-  border-color: hsl(var(--fg) / 40%);
+  border-color: hsl(var(--accent));
 }
 
 .color-card__field--invalid {
