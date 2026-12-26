@@ -118,7 +118,7 @@ function Questionnaire({
             <span
               aria-hidden
               className={cn(
-                "mt-0.5 flex size-4 items-center justify-center border border-foreground/35 bg-background transition-colors peer-checked:border-primary peer-checked:bg-primary",
+                "mt-0.5 flex size-4 items-center justify-center border border-muted-foreground/80 bg-background transition-colors peer-checked:border-primary peer-checked:bg-primary",
                 multiple ? "rounded-[5px]" : "rounded-full",
               )}
             >

@@ -74,7 +74,7 @@ const id = useId()
   height: 18px;
   flex: 0 0 auto;
   padding: 0;
-  border: 1px solid hsl(var(--muted) / 60%);
+  border: 1px solid hsl(var(--field-line));
   margin-top: 1px;
   border-radius: 50%;
   background: hsl(var(--input) / 70%);

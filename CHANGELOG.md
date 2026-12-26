@@ -43,7 +43,8 @@ Twenty-three templates, each a working app in English and French.
 - **Colours.** Every template's colours are described in `tokens.json`, and their contrasts reach 4.5:1.
 - **Edges and badges.** `tokens` and `verify` also check the edges of the controls (3:1 at least) and the badges written
   over a wash of their own colour, where the manifest describes them (`tokens.edges`, `tokens.badges` and `tokens.wash`).
-  gpui-ce does.
+  gpui-ce does, and so do react and vue for their edges: their fields, check boxes, round options and switches had one
+  hard to see (about 1.3:1), and now reach 3:1 at least in every theme.
 
 #### Maturity
 

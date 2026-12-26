@@ -98,8 +98,9 @@ keyboard and focus handling, TanStack Router, Lucide icons, `cn` to join classes
 
 ## Theme
 
-`docs/tokens.md` lists every colour with its light and dark values, its line and the texts that must stay readable
-on it; `tokens.json` holds the same for tools, and `npx create-bodyshell verify` checks those pairs after a change.
+`docs/tokens.md` lists every colour with its light and dark values, its line, the texts that must stay readable on it
+and the edges that must be seen there; `tokens.json` holds the same for tools, and `npx create-bodyshell verify`
+checks both after a change.
 
 The colours are CSS variables in `src/index.css`, under `:root` for light and under `.dark` for dark. Tailwind
 exposes them as classes: `bg-background`, `text-muted-foreground`, `border-border`, `bg-primary/85`.
@@ -112,7 +113,8 @@ exposes them as classes: `bg-background`, `text-muted-foreground`, `border-borde
 | `--secondary`, `--muted`, `--accent` | quiet backgrounds, hover |
 | `--muted-foreground` | secondary text |
 | `--destructive`, `--warning`, `--success` | states |
-| `--border`, `--input`, `--ring` | borders, fields, focus ring |
+| `--border`, `--ring` | borders, focus ring |
+| `--input` | edge of fields, check boxes and round options, track of a switch that is off |
 | `--sidebar`, `--sidebar-accent`, `--sidebar-border` | sidebar |
 | `--chart-1` to `--chart-7` | chart series |
 | `--radius` | base radius, 0.625 rem |
@@ -129,7 +131,7 @@ In the desktop shell, also edit `COLORS` in `electron/main.ts` (the window's bac
 
 To add a theme, add an entry to `SPECS` in `src/theme/bundledThemes.ts`, or build a whole palette from two
 colours with `derivePalette(appearance, background, accent)` from `src/theme/palette.ts`, which keeps text
-readable on every surface.
+readable and the edge of a field visible on every surface.
 
 ## Settings
 

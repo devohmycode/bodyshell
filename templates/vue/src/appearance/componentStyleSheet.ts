@@ -57,7 +57,7 @@ const pairs: Record<Pair, [string, string]> = {
 }
 const roles = {
   border: '--line',
-  'field-border': '--line',
+  'field-border': '--field-line',
   text: '--fg',
   'text-muted': '--muted',
   focus: '--accent',

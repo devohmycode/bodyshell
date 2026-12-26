@@ -189,7 +189,7 @@ function RichTextEditor({
     <div
       data-slot="rich-text-editor"
       className={cn(
-        "rounded-lg border bg-background focus-within:border-ring focus-within:ring-3 focus-within:ring-ring/50",
+        "rounded-lg border border-input bg-background focus-within:border-ring focus-within:ring-3 focus-within:ring-ring/50",
         disabled && "opacity-60",
         className,
       )}

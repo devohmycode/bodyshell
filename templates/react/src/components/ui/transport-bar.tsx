@@ -120,7 +120,7 @@ function TransportBar({
             setTyped(undefined);
             setInvalid(false);
           }}
-          className="h-7 w-[calc(12ch+1.25rem)] rounded-md border border-input bg-transparent px-1.5 text-center font-mono text-xs tabular-nums outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 disabled:opacity-50 aria-invalid:border-destructive dark:bg-input/30"
+          className="h-7 w-[calc(12ch+1.25rem)] rounded-md border border-input bg-transparent px-1.5 text-center font-mono text-xs tabular-nums outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 disabled:opacity-50 aria-invalid:border-destructive dark:bg-foreground/4"
         />
         <span className="font-mono text-muted-foreground tabular-nums">
           / {state.durationMs === null ? "--:--:--" : time(state.durationMs)}

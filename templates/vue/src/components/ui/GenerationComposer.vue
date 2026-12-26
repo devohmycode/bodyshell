@@ -247,7 +247,7 @@ function onKeydown(event: KeyboardEvent) {
 .composer {
   display: grid;
   padding: 10px;
-  border: 1px solid hsl(var(--line));
+  border: 1px solid hsl(var(--field-line));
   border-radius: var(--radius-lg);
   background: hsl(var(--panel) / var(--panel-alpha, 100%));
   gap: 8px;

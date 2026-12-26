@@ -132,7 +132,7 @@ function PromptInput({
         }
       }}
       className={cn(
-        "grid grid-cols-[minmax(0,1fr)] gap-1 rounded-3xl border bg-card p-2 transition-[border-color,box-shadow] focus-within:border-ring/60 focus-within:ring-3 focus-within:ring-ring/20 dark:bg-input/30",
+        "grid grid-cols-[minmax(0,1fr)] gap-1 rounded-3xl border border-input bg-card p-2 transition-[border-color,box-shadow] focus-within:border-ring/60 focus-within:ring-3 focus-within:ring-ring/20 dark:bg-foreground/4",
         disabled && "opacity-60",
         className,
       )}

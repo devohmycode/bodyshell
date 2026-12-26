@@ -37,7 +37,7 @@ function ToggleButton({
       disabled={disabled}
       {...(label === undefined ? {} : { "aria-label": label })}
       className={cn(
-        "inline-flex shrink-0 items-center justify-center rounded-lg border border-border bg-background font-medium whitespace-nowrap transition-colors outline-none hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50 data-pressed:border-primary data-pressed:bg-primary/15 data-pressed:shadow-[inset_0_0_0_1px_var(--primary)] dark:bg-input/30 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+        "inline-flex shrink-0 items-center justify-center rounded-lg border border-border bg-background font-medium whitespace-nowrap transition-colors outline-none hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50 data-pressed:border-primary data-pressed:bg-primary/15 data-pressed:shadow-[inset_0_0_0_1px_var(--primary)] dark:bg-foreground/4 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
         SIZES[size],
         className,
       )}

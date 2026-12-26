@@ -44,7 +44,7 @@ As `src/index.css` sets them, light then dark: find a token there by its name, a
 | `--warning` | Warnings | `#bb4d00` (`oklch(0.555 0.163 48.998)`) | `#fe9a00` (`oklch(0.769 0.188 70.08)`) |
 | `--success` | Success | `#007a55` (`oklch(0.508 0.118 165.612)`) | `#00bc7d` (`oklch(0.696 0.17 162.48)`) |
 | `--border` | Borders and separators | `#e3e4e7` (`oklch(0.92 0.004 270)`) | `#ffffff12` (`oklch(1 0 0 / 7%)`) |
-| `--input` | Field borders | `#dddee1` (`oklch(0.9 0.005 270)`) | `#ffffff1c` (`oklch(1 0 0 / 11%)`) |
+| `--input` | Edge of fields, check boxes and round options, and the track of a switch that is off | `#898c94` (`oklch(0.64 0.012 270)`) | `#ffffff61` (`oklch(1 0 0 / 38%)`) |
 | `--ring` | Focus ring | `#425bdd` (`oklch(0.53 0.2 270)`) | `#5b79f7` (`oklch(0.62 0.19 270)`) |
 | `--sidebar` | Sidebar | `#f6f7f9` (`oklch(0.975 0.003 270)`) | `#030405` (`oklch(0.105 0.004 270)`) |
 | `--sidebar-foreground` | Text in the sidebar | `#0e0f14` (`oklch(0.17 0.01 270)`) | `#f1f2f4` (`oklch(0.96 0.003 270)`) |
@@ -81,3 +81,15 @@ As `src/index.css` sets them, light then dark: find a token there by its name, a
 | `--destructive` | `--background` | 4.7:1 | 6.96:1 |
 | `--success` | `--background` | 5.29:1 | 8.16:1 |
 | `--warning` | `--background` | 4.98:1 | 9.38:1 |
+
+## Edges of the controls
+
+What tells a control from what it stands on: below 3:1 it fails.
+
+| Edge | On | Light | Dark |
+| --- | --- | --- | --- |
+| `--input` | `--background` | 3.32:1 | 3.47:1 |
+| `--input` | `--card` | 3.37:1 | 3.3:1 |
+| `--input` | `--popover` | 3.37:1 | 3.19:1 |
+| `--input` | `--muted` | 3.04:1 | 3.06:1 |
+| `--input` | `--sidebar` | 3.13:1 | 3.43:1 |

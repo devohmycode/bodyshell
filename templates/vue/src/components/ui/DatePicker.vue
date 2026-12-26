@@ -151,6 +151,10 @@ function focusDay(event: Event) {
 
 <!-- Not scoped: the panel is rendered in a portal. -->
 <style>
+.btn.btn--outline.date-picker {
+  border-color: hsl(var(--field-line));
+}
+
 .date-picker__text {
   font-variant-numeric: tabular-nums;
   font-weight: 400;

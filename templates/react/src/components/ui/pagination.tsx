@@ -81,7 +81,7 @@ function Pagination({
             ) : (
               <button
                 type="button"
-                className={cn(BUTTON, item === page && "border-border bg-background shadow-xs dark:bg-input/30")}
+                className={cn(BUTTON, item === page && "border-border bg-background shadow-xs dark:bg-foreground/4")}
                 aria-label={labels.page(item)}
                 aria-current={item === page ? "page" : undefined}
                 onClick={() => onPageChange(item)}

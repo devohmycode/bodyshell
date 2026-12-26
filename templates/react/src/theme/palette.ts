@@ -140,7 +140,7 @@ export const BUILTIN_PALETTES: Readonly<Record<ThemeAppearance, ThemePalette>> =
     warning: "#bb4d00",
     success: "#007a55",
     border: "#e3e4e7",
-    input: "#dddee1",
+    input: "#898c94",
     ring: "#425bdd",
     sidebar: "#f6f7f9",
     sidebarForeground: "#0e0f14",
@@ -174,7 +174,7 @@ export const BUILTIN_PALETTES: Readonly<Record<ThemeAppearance, ThemePalette>> =
     warning: "#f69e00",
     success: "#00b981",
     border: "#ffffff12",
-    input: "#ffffff1c",
+    input: "#ffffff61",
     ring: "#5b79f7",
     sidebar: "#030405",
     sidebarForeground: "#f1f2f4",
@@ -193,6 +193,8 @@ export const BUILTIN_PALETTES: Readonly<Record<ThemeAppearance, ThemePalette>> =
 
 /** The least contrast of a text on the surfaces it sits on. */
 export const MIN_TEXT_CONTRAST = 4.5;
+/** The least contrast of a field's edge on the surfaces it sits on. */
+export const MIN_EDGE_CONTRAST = 3;
 /** What the main text aims at on the background. */
 const AIMED_TEXT_CONTRAST = 7;
 
@@ -200,6 +202,13 @@ const rgbOf = (color: string, over: Rgb = { r: 255, g: 255, b: 255 }): Rgb => {
   const parsed = parseHex(color);
   return parsed === undefined ? over : flatten(parsed, over);
 };
+
+/**
+ * The edge of a field: `color` moved in lightness until it stands out from every surface a field sits on.
+ * Aimed a little above MIN_EDGE_CONTRAST, so that rounding to hex keeps it.
+ */
+export const fieldEdge = (color: Rgb, surfaces: ReadonlyArray<Rgb>): Rgb =>
+  surfaces.reduce((edge, surface) => readableOn(edge, surface, MIN_EDGE_CONTRAST + 0.1), color);
 
 /** Whether a canvas is dark: its relative luminance. */
 export const isDarkCanvas = (canvas: string): boolean => isDarkColor(rgbOf(canvas));
@@ -257,7 +266,7 @@ export function derivePalette(appearance: ThemeAppearance, canvasColor: string, 
     contrastRatio(action, actionText) >= MIN_TEXT_CONTRAST ? action : readableOn(action, actionText, MIN_TEXT_CONTRAST);
 
   const border = surface(dark ? 0.1 : 0.09, Math.min(0.04, accent.C * 0.25));
-  const input = surface(dark ? 0.14 : 0.12, Math.min(0.04, accent.C * 0.25));
+  const input = fieldEdge(border, [canvasRgb, card, popover, muted, sidebar]);
   const status = (color: string) => toHex(readableOn(rgbOf(color), canvasRgb, MIN_TEXT_CONTRAST));
 
   return {

@@ -40,7 +40,7 @@ const id = useId()
   height: 18px;
   flex: 0 0 auto;
   padding: 0;
-  border: 1px solid hsl(var(--muted) / 60%);
+  border: 1px solid hsl(var(--field-line));
   border-radius: 5px;
   background: hsl(var(--input) / 70%);
   place-items: center;

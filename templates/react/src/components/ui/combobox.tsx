@@ -59,7 +59,7 @@ function Combobox({
         itemToStringLabel={(option: ComboOption) => option.label}
         disabled={disabled}
       >
-        <ComboboxPrimitive.InputGroup className="flex h-8 w-56 max-w-full items-center rounded-lg border border-input pr-0.5 transition-colors focus-within:border-ring focus-within:ring-3 focus-within:ring-ring/50 data-disabled:opacity-50 dark:bg-input/30">
+        <ComboboxPrimitive.InputGroup className="flex h-8 w-56 max-w-full items-center rounded-lg border border-input pr-0.5 transition-colors focus-within:border-ring focus-within:ring-3 focus-within:ring-ring/50 data-disabled:opacity-50 dark:bg-foreground/4">
           <ComboboxPrimitive.Input
             id={id}
             placeholder={placeholder ?? labels.placeholder}

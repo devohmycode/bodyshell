@@ -41,7 +41,8 @@
   --warning: oklch(0.555 0.163 48.998);
   --success: oklch(0.508 0.118 165.612);
   --border: oklch(0.92 0.004 270);
-  --input: oklch(0.9 0.005 270);
+  /* The edge of a field is all that shows an empty one: 3:1 at least on every surface. */
+  --input: oklch(0.64 0.012 270);
   --ring: oklch(0.53 0.2 270);
   --sidebar: oklch(0.975 0.003 270);
   --sidebar-foreground: oklch(0.17 0.01 270);
@@ -82,7 +83,7 @@
   --warning: oklch(0.769 0.188 70.08);
   --success: oklch(0.696 0.17 162.48);
   --border: oklch(1 0 0 / 7%);
-  --input: oklch(1 0 0 / 11%);
+  --input: oklch(1 0 0 / 38%);
   --ring: oklch(0.62 0.19 270);
   --sidebar: oklch(0.105 0.004 270);
   --sidebar-foreground: oklch(0.96 0.003 270);

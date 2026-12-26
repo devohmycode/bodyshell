@@ -321,7 +321,7 @@ function Toolbar({
         {navButton(t.files.refresh, RotateCwIcon, state.currentPath === null, () => void browser.refresh())}
       </div>
 
-      <div className="flex h-8 min-w-0 flex-1 items-center rounded-lg border border-input dark:bg-input/30">
+      <div className="flex h-8 min-w-0 flex-1 items-center rounded-lg border border-input dark:bg-foreground/4">
         {editingPath ? (
           <PathInput
             initial={state.currentPath ?? ""}
@@ -368,7 +368,7 @@ function Toolbar({
         )}
       </div>
 
-      <label className="flex h-8 w-48 items-center @max-[50rem]:w-32 gap-2 rounded-lg border border-input px-2.5 text-muted-foreground focus-within:ring-3 focus-within:ring-ring/50 dark:bg-input/30">
+      <label className="flex h-8 w-48 items-center @max-[50rem]:w-32 gap-2 rounded-lg border border-input px-2.5 text-muted-foreground focus-within:ring-3 focus-within:ring-ring/50 dark:bg-foreground/4">
         <SearchIcon className="size-3.5 shrink-0" aria-hidden />
         <input
           ref={filterInput}

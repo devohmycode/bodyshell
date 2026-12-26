@@ -75,7 +75,7 @@ function TagsInput({
       </label>
       <div
         className={cn(
-          "flex min-h-8 w-full flex-wrap items-center gap-1 rounded-lg border border-input p-1 transition-colors focus-within:border-ring focus-within:ring-3 focus-within:ring-ring/50 dark:bg-input/30",
+          "flex min-h-8 w-full flex-wrap items-center gap-1 rounded-lg border border-input p-1 transition-colors focus-within:border-ring focus-within:ring-3 focus-within:ring-ring/50 dark:bg-foreground/4",
           disabled && "opacity-50",
         )}
       >

@@ -8,6 +8,8 @@
   --fg: 222 14% 16%;
   --muted: 220 8% 42%;
   --line: 220 10% 86%;
+  /* The edge of a field is all that shows an empty one: 3:1 at least on every surface, under the default overlay too. */
+  --field-line: 220 8% 49%;
   --accent: 200 16% 36%;
   --accent-fg: 0 0% 100%;
   --icon: 220 8% 38%;
@@ -38,6 +40,7 @@
   --fg: 0 0% 78%;
   --muted: 0 0% 62%;
   --line: 225 8% 24%;
+  --field-line: 225 8% 56%;
   --accent: 198 14% 56%;
   --accent-fg: 210 20% 3%;
   --icon: 210 8% 64%;
@@ -280,6 +283,11 @@ textarea:focus-visible {
   border-radius: 8px;
   background: hsl(var(--input) / 70%);
   color: hsl(var(--fg));
+}
+
+/* A choice is a field. */
+.menu-button {
+  border-color: hsl(var(--field-line));
 }
 
 .icon-button {

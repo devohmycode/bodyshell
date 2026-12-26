@@ -240,7 +240,7 @@ function List({
                 aria-hidden
                 className={cn(
                   // The box stands out from the card in both modes: a 3:1 edge, as WCAG asks of a control.
-                  "grid size-4 shrink-0 place-items-center rounded-[4px] border border-muted-foreground/70 bg-background transition-colors dark:bg-input/30",
+                  "grid size-4 shrink-0 place-items-center rounded-[4px] border border-muted-foreground/80 bg-background transition-colors dark:bg-foreground/4",
                   isSelected && "border-primary bg-primary text-primary-foreground dark:bg-primary",
                 )}
               >

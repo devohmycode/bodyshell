@@ -580,7 +580,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onPageKey))
   height: 34px;
   flex: 1;
   align-items: center;
-  border: 1px solid hsl(var(--line));
+  border: 1px solid hsl(var(--field-line));
   border-radius: var(--radius);
   background: hsl(var(--input) / 70%);
 }
@@ -648,7 +648,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onPageKey))
   height: 34px;
   align-items: center;
   padding: 0 10px;
-  border: 1px solid hsl(var(--line));
+  border: 1px solid hsl(var(--field-line));
   border-radius: var(--radius);
   background: hsl(var(--input) / 70%);
   color: hsl(var(--muted));

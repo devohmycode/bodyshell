@@ -132,7 +132,7 @@ function onKeydown(event: KeyboardEvent) {
 .prompt {
   display: grid;
   padding: 8px;
-  border: 1px solid hsl(var(--line));
+  border: 1px solid hsl(var(--field-line));
   border-radius: 16px;
   background: hsl(var(--input) / 70%);
   gap: 6px;

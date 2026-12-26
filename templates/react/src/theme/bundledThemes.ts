@@ -7,14 +7,15 @@
 // as its authors publish them. Ayu Light and Ayu Dark are written whole; the
 // others are written short (`BundledSpec`: the canvas, the panels, the text,
 // the accent, the status and chart colours) and completed by `bundledPalette`,
-// which moves a text, a status colour or the accent in lightness only, and
-// only where it would not read (contrast 4.5 at least on every surface).
+// which moves a text, a status colour, the accent or the edge of a field in
+// lightness only, and only where it would not read (contrast 4.5 at least on
+// every surface) or be seen (3, for the edge).
 //
 // To add a theme: one more `BundledSpec` in `SPECS`, or a whole palette made
 // by `derivePalette` (palette.ts) from a canvas and an accent.
 import { contrastRatio, foregroundOn, mix, parseHex, readableOn, type Rgb, toHex } from "./color.ts";
 
-import type { Theme, ThemeAppearance, ThemePalette } from "./palette.ts";
+import { fieldEdge, type Theme, type ThemeAppearance, type ThemePalette } from "./palette.ts";
 
 /** Aimed a little above MIN_TEXT_CONTRAST, so that rounding to hex keeps it. */
 const AIMED = 4.6;
@@ -99,7 +100,7 @@ function bundledPalette(spec: BundledSpec): ThemePalette {
     warning: status(spec.orange),
     success: status(spec.green),
     border: toHex(line),
-    input: toHex(mix(line, fgGiven, 0.12)),
+    input: toHex(fieldEdge(mix(line, fgGiven, 0.12), [bg, card, popover, muted, sidebar])),
     ring: toHex(primary),
     sidebar: toHex(sidebar),
     sidebarForeground: toHex(fg),
@@ -135,7 +136,7 @@ const AYU_LIGHT: ThemePalette = {
   warning: "#a85a0c",
   success: "#3f7a18",
   border: "#e1e4e8",
-  input: "#d8dce0",
+  input: "#888b8f",
   ring: "#ffaa33",
   sidebar: "#f8f9fa",
   sidebarForeground: "#5c6166",
@@ -170,7 +171,7 @@ const AYU_DARK: ThemePalette = {
   warning: "#ff8f40",
   success: "#7fd962",
   border: "#1e232d",
-  input: "#262b36",
+  input: "#606874",
   ring: "#e6b450",
   sidebar: "#0b0e14",
   sidebarForeground: "#bfbdb6",
