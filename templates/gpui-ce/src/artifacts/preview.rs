@@ -13,7 +13,7 @@
 //! The page comes through a private protocol, `bodyshell://`, at `a/<artifact>/index.html`: the text being edited,
 //! the artifact's own attachments (`assets/…`, read from its folder) and the app's scripts (`runtime/…`), nothing
 //! else, under a content security policy. A link out of the page opens in the default browser; files dropped on it
-//! become attachments; Ctrl+S and Escape pressed in it reach the app. A sheet, a whiteboard or a document typed in
+//! become attachments; Ctrl+S and Escape pressed in it reach the app, as do the app's shortcuts (`web_keys`). A sheet, a whiteboard or a document typed in
 //! the preview sends its change back (`data:` and `edit:` messages, see `source`): the editor's text follows without
 //! the page reloading. Elsewhere (Linux, where the crate has no web view), the kit's HTML text view draws a plain
 //! reading of it.
@@ -25,7 +25,7 @@
 // (on Linux the web view's half of this module is left out, and what it alone uses goes unused)
 #![cfg_attr(not(any(windows, target_os = "macos")), allow(dead_code))]
 
-use std::cell::RefCell;
+use std::cell::{Cell, RefCell};
 use std::path::PathBuf;
 use std::rc::Rc;
 use std::sync::{Arc, Mutex};
@@ -179,6 +179,10 @@ pub struct HtmlPreview {
     making: bool,
     /// Whether the frame being built draws the preview (see `begin_frame` and `end_frame`).
     wanted: bool,
+    /// Whether it draws something in the page's place, under a menu or a dialog.
+    covered: bool,
+    /// Whether the page had the keyboard when a shortcut was pressed (see `web_keys`).
+    keyboard: Rc<Cell<bool>>,
     /// When the page's text last changed, for the reload that follows.
     changed_at: Option<Instant>,
     /// Another artifact to show: the address to load.
@@ -224,6 +228,8 @@ impl HtmlPreview {
             failure: None,
             making: false,
             wanted: false,
+            covered: false,
+            keyboard: Rc::default(),
             changed_at: None,
             load: None,
             dark: None,
@@ -313,6 +319,7 @@ impl HtmlPreview {
     /// Starts a frame: the preview is not wanted until the page draws it.
     pub fn begin_frame(&mut self) {
         self.wanted = false;
+        self.covered = false;
     }
 
     /// Ends a frame: shows the web view when the page drew the preview, hides it otherwise (another page, the code,
@@ -320,14 +327,7 @@ impl HtmlPreview {
     pub fn end_frame(&mut self, cx: &mut App) {
         #[cfg(any(windows, target_os = "macos"))]
         if let Some(view) = &self.view {
-            let wanted = self.wanted;
-            view.update(cx, |v, _| {
-                if wanted && !v.visible() {
-                    v.show();
-                } else if !wanted && v.visible() {
-                    v.hide();
-                }
-            });
+            super::web_keys::settle(view, self.wanted, self.covered, &self.keyboard, cx);
         }
         #[cfg(not(any(windows, target_os = "macos")))]
         let _ = cx;
@@ -538,6 +538,7 @@ impl HtmlPreview {
             }
             if let Some(view) = &self.view {
                 if covered {
+                    self.covered = true;
                     // the page's last picture in its place, or a quiet word
                     let id = self.served.borrow().id.clone();
                     if let Some(image) = self.snapshot_of(&id, window, cx) {
@@ -587,10 +588,16 @@ impl HtmlPreview {
         self.dark = Some(dark);
         let url = self.url(&self.served.borrow().id);
         let (served, notes) = (self.served.clone(), self.notes.clone());
+        #[cfg(windows)]
+        let keyboard = self.keyboard.clone();
         let target = Window::window_handle(window);
         cx.spawn(async move |this, cx| {
             // (here, between two updates, nothing holds the app)
             let made = make_view(&parent, served, notes, dark, &url);
+            #[cfg(windows)]
+            if let Ok((view, _)) = &made {
+                super::web_keys::follow(view, target, &this, &keyboard, cx);
+            }
             let _ = cx.update_window(target, |_, window, cx| {
                 let _ = this.update(cx, |shell, cx| {
                     shell.artifacts.preview.attach(made, window, cx);

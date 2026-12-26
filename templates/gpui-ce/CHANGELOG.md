@@ -3,6 +3,24 @@
 What changes in the gpui-ce template. A release is tagged `gpui-ce-v<version>`; until the first one, projects are made
 from the default branch.
 
+## 0.9.1 — 2026-12-26
+
+### Changed
+
+- **"Restore the default appearance" asks first**: one click no longer loses the theme, the colours, the shapes, the
+  fonts and the text size that were chosen.
+
+### Fixed
+
+- **A notification no longer covers the button that sends a message**: it stands above the bar at the foot of the page,
+  in Conversation, Artifacts, Browser and Frosted glass. In a bar of your own, `controls::toasts_above` says where it
+  is.
+- **A key pressed while an artifact or a plugin opens is no longer lost**, under Windows: while a web view was made, no
+  key reached the app.
+- **The shortcuts work in the page of an artifact or a plugin too**, under Windows. Such a page takes the keyboard as
+  soon as it opens, and Ctrl+K did nothing there. Ctrl+B, Ctrl+I and Ctrl+U stay the page's
+  (`src/artifacts/web_keys.rs`).
+
 ## 0.9.0 — 2026-12-25
 
 ### Added

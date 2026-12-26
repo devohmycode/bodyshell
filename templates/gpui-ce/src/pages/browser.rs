@@ -655,6 +655,6 @@ fn island(shell: &Shell, p: &Palette, step: usize, cx: &mut Context<Shell>) -> A
         .right(px(PANEL_W + 24.))
         .flex()
         .justify_center()
-        .child(controls::island(p, buttons))
+        .child(controls::island(p, buttons).child(controls::toasts_above()))
         .into_any_element()
 }

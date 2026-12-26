@@ -1,5 +1,5 @@
-// Changed by Bodyshell: the processor draws when the graphics card refuses the first window (see
-// `THIRD_PARTY_NOTICES.md`).
+// Changed by Bodyshell: the processor draws when the graphics card refuses the first window, and a window knows the keys
+// that were read (see `THIRD_PARTY_NOTICES.md`).
 use std::{
     cell::{Cell, RefCell},
     ffi::{OsStr, OsString},
@@ -1180,8 +1180,12 @@ impl WindowsPlatformInner {
             return false;
         }
 
-        self.window_from_hwnd(msg.hwnd)
-            .is_some_and(|window| window.handle_keydown_msg(msg.wParam, msg.lParam) == Some(0))
+        self.window_from_hwnd(msg.hwnd).is_some_and(|window| {
+            let used = window.handle_keydown_msg(msg.wParam, msg.lParam) == Some(0);
+            // Bodyshell: a key without a use goes on to the window, which does not read it a second time.
+            window.state.keydown_read.set(!used);
+            used
+        })
     }
 
     /// Calls `project` to project to the corresponding callback field, removes it from callbacks, calls `f` with the callback and then puts the callback back.

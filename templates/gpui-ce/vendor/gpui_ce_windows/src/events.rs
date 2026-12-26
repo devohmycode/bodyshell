@@ -1,4 +1,5 @@
-// Changed by Bodyshell: a graphics card that is lost does not close the app (see `THIRD_PARTY_NOTICES.md`).
+// Changed by Bodyshell: a graphics card that is lost does not close the app, and a key that another loop reads is not
+// lost (see `THIRD_PARTY_NOTICES.md`).
 use std::{cell::Cell, rc::Rc, sync::atomic::Ordering};
 
 use anyhow::Context as _;
@@ -147,6 +148,8 @@ impl WindowsWindowInner {
             }
             WM_MOUSEWHEEL => self.handle_mouse_wheel_msg(handle, wparam, lparam),
             WM_MOUSEHWHEEL => self.handle_mouse_horizontal_wheel_msg(handle, wparam, lparam),
+            // Bodyshell: GPUI's own loop reads the keys before the window gets them; another loop does not.
+            WM_KEYDOWN | WM_SYSKEYDOWN => self.handle_unread_keydown_msg(handle, wparam, lparam),
             WM_SYSKEYUP => self.handle_syskeyup_msg(wparam, lparam),
             WM_KEYUP => self.handle_keyup_msg(wparam, lparam),
             WM_CHAR => self.handle_char_msg(wparam),
@@ -445,6 +448,25 @@ impl WindowsWindowInner {
         self.state.callbacks.input.set(Some(func));
 
         if handled { Some(0) } else { Some(1) }
+    }
+
+    /// Bodyshell: a key that GPUI's loop has not read, because another one runs: WebView2's, for the half second it takes
+    /// to make a view. Without this the key is lost. One that GPUI has read and has no use for goes to Windows, as before.
+    fn handle_unread_keydown_msg(
+        &self,
+        handle: HWND,
+        wparam: WPARAM,
+        lparam: LPARAM,
+    ) -> Option<isize> {
+        if self.state.keydown_read.take() || self.handle_keydown_msg(wparam, lparam) != Some(0) {
+            return None;
+        }
+        // (the other loop has asked for the key's character already, and a key that was used types nothing)
+        let mut typed = MSG::default();
+        for (first, last) in [(WM_CHAR, WM_DEADCHAR), (WM_SYSCHAR, WM_SYSDEADCHAR)] {
+            while unsafe { PeekMessageW(&mut typed, Some(handle), first, last, PM_REMOVE) }.as_bool() {}
+        }
+        Some(0)
     }
 
     fn handle_keyup_msg(&self, wparam: WPARAM, lparam: LPARAM) -> Option<isize> {

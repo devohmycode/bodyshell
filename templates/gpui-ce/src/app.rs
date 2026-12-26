@@ -327,6 +327,8 @@ pub struct Shell {
     /// The tab of the Appearance page on show, and whether its "Fine settings" are unfolded.
     pub look_tab: pages::appearance::Tab,
     pub fine_look: bool,
+    /// Whether the person is being asked if the appearance goes back to its default.
+    pub restoring_look: bool,
     /// The shortcut being chosen on its Shortcuts tab.
     pub shortcuts: pages::shortcuts::ShortcutsState,
     /// The command palette, over the page while it is open.
@@ -458,6 +460,7 @@ impl Shell {
             // @bodyshell:end
             look_tab: Default::default(),
             fine_look: false,
+            restoring_look: false,
             shortcuts: Default::default(),
             commands,
             hex_input,
@@ -635,6 +638,19 @@ impl Shell {
         self.safe = on.then_some(SafeReason::Asked);
         self.safe_note_closed = !on;
         self.sync_layer(cx);
+    }
+
+    /// Runs the shortcut of a key: the user layer's, else the app's own (see `custom::keys`). None passes what is open over
+    /// the page, but the palette's own, which closes it. Whether one ran.
+    pub fn run_shortcut(&mut self, key: &Chord, window: &mut Window, cx: &mut Context<Self>) -> bool {
+        let layer = custom::current();
+        let palette = self.commands.is_open();
+        let passes = |actions: &&[Action]| if palette { *actions == [Action::Palette] } else { !controls::covered(cx) };
+        let Some(actions) = layer.keys.find(key).filter(passes) else { return false };
+        let dark = Palette::for_window(window, cx).dark;
+        self.run_actions(actions, dark, cx);
+        cx.notify();
+        true
     }
 
     /// Runs the actions of a shortcut.
@@ -968,7 +984,7 @@ impl Shell {
         let keep = controls::button_of("review-keep", p, ButtonKind::Primary, Some(L::Check), tr("Keep"), act(cx, |this, cx| this.keep_pending(None, cx)));
         let undo = controls::button_of("review-undo", p, ButtonKind::Standard, Some(L::Undo2), tr("Undo"), act(cx, move |this, cx| this.undo_entry(id, cx)));
         let mark = Icon::new(L::Sparkles).size(px(16.)).ml_2().flex_shrink_0().text_color(p.accent).into_any_element();
-        let island = controls::island(p, vec![mark, words.into_any_element(), keep, undo]).p_2().gap_2().max_w(px(720.));
+        let island = controls::island(p, vec![mark, words.into_any_element(), keep, undo]).p_2().gap_2().max_w(px(720.)).child(controls::toasts_above());
         let lift = 16.;
         // @bodyshell:if gallery
         // (above the Glass page's own island)
@@ -1122,6 +1138,7 @@ impl Render for Shell {
         self.artifacts.preview.end_frame(cx);
         self.plugins.end_frame(cx);
         // @bodyshell:end
+        let restoring_look = pages::appearance::question(self, &p, cx);
         let palette = command_palette::overlay(self, &p, window, cx);
         let toasts = controls::toast_layer(&p, window, cx);
         let context_menu = controls::context_menu_layer(&p, cx);
@@ -1196,23 +1213,15 @@ impl Render for Shell {
                     return;
                 }
                 // @bodyshell:end
-                // the shortcuts: the user layer's, else the app's own (see `custom::keys`). None passes what is open over
-                // the page, but the palette's own, which closes it, nor a key that types a sign
-                if !event.is_held && !custom::keys::types_a_sign(k) {
-                    let layer = custom::current();
-                    let palette = this.commands.is_open();
-                    let passes = |actions: &&[Action]| if palette { *actions == [Action::Palette] } else { !controls::covered(cx) };
-                    if let Some(actions) = layer.keys.find(&Chord::of_keystroke(&custom::keys::pressed(k))).filter(passes) {
-                        let dark = Palette::for_window(window, cx).dark;
-                        this.run_actions(actions, dark, cx);
-                        cx.stop_propagation();
-                        cx.notify();
-                        return;
-                    }
+                // (a key that types a sign is no shortcut)
+                if !event.is_held && !custom::keys::types_a_sign(k) && this.run_shortcut(&Chord::of_keystroke(&custom::keys::pressed(k)), window, cx) {
+                    cx.stop_propagation();
+                    return;
                 }
                 if k.key == "escape" {
                     if !controls::close_context_menu(cx) && controls::ui(cx).popup.take().is_none() && !this.commands.close() {
                         this.dialog_open = false;
+                        this.restoring_look = false;
                         // @bodyshell:if gallery
                         this.demo.notice_open = false;
                         // @bodyshell:end
@@ -1268,6 +1277,7 @@ impl Render for Shell {
             .children(consent)
             .children(plugin_overlays)
             // @bodyshell:end
+            .children(restoring_look)
             .children(palette)
             .child(toasts)
             .children(context_menu)

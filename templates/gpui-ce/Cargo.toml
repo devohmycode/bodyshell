@@ -63,10 +63,10 @@ wry = { package = "lb-wry", version = "0.53.3" }
 [target.'cfg(windows)'.build-dependencies]
 embed-resource = "3"
 
-# gpui-ce's Windows platform with three changes (see vendor/gpui_ce_windows and THIRD_PARTY_NOTICES.md): the blur of a
+# gpui-ce's Windows platform with four changes (see vendor/gpui_ce_windows and THIRD_PARTY_NOTICES.md): the blur of a
 # glass is only worked out where it shows; GPUI's DirectComposition tree goes below the window's child windows, so
-# that a web view set in the window is not dimmed by the scene drawn over it; and the processor draws when the graphics
-# card refuses to, or when GPUI_SOFTWARE_RENDERER=1 asks for it.
+# that a web view set in the window is not dimmed by the scene drawn over it; the processor draws when the graphics card
+# refuses to, or when GPUI_SOFTWARE_RENDERER=1 asks for it; and a key pressed while a web view is made is not lost.
 [patch.crates-io]
 gpui_ce_windows = { path = "vendor/gpui_ce_windows" }
 

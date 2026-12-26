@@ -61,6 +61,12 @@ footer: they are the keys of the row of digits, whatever the keyboard types with
 **Appearance › Shortcuts** shows every shortcut and changes it: press the new keys, and a key that already does something
 is said before it is taken. It also gives a key to a page or to any other action of the app.
 
+<!-- @bodyshell:if agents -->
+Under Windows, the shortcuts also work while the keyboard is in a web page, an artifact's or a plugin's. Ctrl+B, Ctrl+I,
+Ctrl+U and the keys that write in a text stay the page's.
+
+<!-- @bodyshell:end -->
+
 Ctrl+K, or the magnifier of the title bar, opens the **command palette**: type a few letters to find a page, a tab of
 Appearance or an action, then Enter. It understands English and French whatever the language of the interface, does
 without accents, knows usual words ("dark mode", "police") and forgives a wrong letter. Before anything is typed, the
@@ -137,9 +143,9 @@ window once for each glass, which `vendor/gpui_ce_windows` changes.
   matches an older GPUI Kit than the one published for GPUI (0.12). `Cargo.toml` renames it `gpui-kit`, so the code keeps its
   `gpui_kit::…` paths.
 - The exact versions are in `Cargo.lock`. Moving to a newer gpui-ce may need touch-ups.
-- `vendor/gpui_ce_windows` is the Windows platform of gpui-ce 0.3.0 with three changes (`THIRD_PARTY_NOTICES.md` says
+- `vendor/gpui_ce_windows` is the Windows platform of gpui-ce 0.3.0 with four changes (`THIRD_PARTY_NOTICES.md` says
   which), and `[patch.crates-io]` in `Cargo.toml` puts it in the place of the published one. To move to another
-  version, make the three changes again in its `gpui_ce_windows`, or take out the folder and the patch.
+  version, make the four changes again in its `gpui_ce_windows`, or take out the folder and the patch.
 - Under Windows, GPUI Kit's `TitleBar` moves the window itself as soon as the pointer moves one pixel after a press,
   even on its buttons: a click on the close box moved the window instead of closing it (the box stayed red), and the
   double click never reached the system. `src/chrome.rs` draws the bar without that move and lets the system do it
@@ -172,7 +178,7 @@ Coming from GPUI: `deferred(…).with_priority(n)` is `deferred(…).priority(n)
 | What depends on the system: materials, animations, dark frame | `src/platform.rs` |
 | Icon and name in the Windows executable, its libraries taken from Windows' own folder | `build.rs`, `bodyshell.rc`, `assets/bodyshell.ico` |
 | Static linking of the C runtime under Windows | `.cargo/config.toml` |
-| gpui-ce's Windows platform with three changes: the blur worked out where it shows, a web view above the scene, the processor when the graphics card refuses to draw | `vendor/gpui_ce_windows` |
+| gpui-ce's Windows platform with four changes: the blur worked out where it shows, a web view above the scene, the processor when the graphics card refuses to draw, the keys pressed while a web view is made | `vendor/gpui_ce_windows` |
 <!-- @bodyshell:if agents -->
 
 The `agents` module adds:
@@ -329,7 +335,7 @@ Good to know:
   colour stays the theme's or the theme folder's. The slider is greyed out when nothing shows through (black theme,
   Solid material, a system without materials); the button beside it gives back the theme's tint.
 - Each style control (corners, blurs, sizes, titles, fonts…) has a button back to the theme's value; "Restore the
-  default appearance" clears them all and keeps the language and the folded pane.
+  default appearance" asks first, then clears them all and keeps the language and the folded pane.
 - The sun or moon button of the title bar switches between the dark and light themes.
 - The black theme is always solid: nothing may show through on an OLED screen.
 
@@ -448,7 +454,7 @@ The **Components** page shows each one, with its states.
 | `tooltip` | GPUI Kit's `Tooltip` on every icon button; `tooltip_button` shows it on keyboard focus too |
 | `progress-bar`: a value, or unknown | `progress_bar` |
 | `spinner` | `spinner`, and `slow_spinner` for a mark that may stay for minutes |
-| `toast`: four at once, two lines of each until a click opens it | `toast`, with `toast_layer` once at the window's root |
+| `toast`: four at once, two lines of each until a click opens it, above the bars at the foot of a page | `toast`, with `toast_layer` once at the window's root and `toasts_above` in such a bar |
 | `alert`: info, success, warning, danger | `alert` with `Tone`, and `info_bar`, `banner` |
 | `badge`: neutral, accent, success, warning, danger | `badge_of` with `Tone`, `badge`, `chip` |
 | `empty-state` | `empty_state` |

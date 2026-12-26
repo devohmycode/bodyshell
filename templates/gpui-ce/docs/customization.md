@@ -37,11 +37,15 @@ How the app uses it:
 - `theme::theme_style` puts the layer's tokens over the theme folder's style; `Palette::for_window` puts its colours over
   the theme folder's (an accent brings the colours made from it, unless the person chose their own accent).
 - `Shell::nav` draws the groups of `layout.json`; `Shell::new` opens its start page.
-- The window's `on_key_down` runs what `keys::Keymap::find` gives for a key: the layer's shortcut, else the app's own
-  (`keys::DEFAULTS`). None passes an open dialog, list or menu, nor a key that types a sign with AltGr; only the command
-  palette's own passes the palette, and closes it. **Appearance › Shortcuts** (`src/pages/shortcuts.rs`) changes them by
-  pressing the new key: `keys::rebind` writes `keybindings.json` through the change engine, so that the change is in the
-  history.
+- `Shell::run_shortcut`, called by the window's `on_key_down`, runs what `keys::Keymap::find` gives for a key: the
+  layer's shortcut, else the app's own (`keys::DEFAULTS`). None passes an open dialog, list or menu, nor a key that types
+  a sign with AltGr; only the command palette's own passes the palette, and closes it. **Appearance › Shortcuts**
+  (`src/pages/shortcuts.rs`) changes them by pressing the new key: `keys::rebind` writes `keybindings.json` through the
+  change engine, so that the change is in the history.
+<!-- @bodyshell:if agents -->
+- Under Windows, `src/artifacts/web_keys.rs` hears of the keys pressed in a web page (an artifact's, a plugin's) and gives
+  them to the same `Shell::run_shortcut`, except those that write in a text; the page does not get a key that runs.
+<!-- @bodyshell:end -->
 - `i18n::tr` gives the layer's words for a text before the catalogue's.
 - `Shell::start_layer_watch` follows the files every half second, off the interface's thread (`custom::stamp`; every
   three seconds while the window is minimized): when one changes, the layer, the settings (`settings::reload_from_disk`)

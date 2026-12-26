@@ -142,6 +142,7 @@ pub fn island(_shell: &Shell, p: &Palette, cx: &mut Context<Shell>) -> AnyElemen
             controls::bar_button("island-delete", p, L::Trash, tr("Delete"), said(tr_key("Delete"))),
         ],
     )
+    .child(controls::toasts_above())
     .into_any_element()
 }
 

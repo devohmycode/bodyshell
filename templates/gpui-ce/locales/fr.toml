@@ -418,6 +418,8 @@
 "The names to use in theme.toml, with their current colour" = "Les noms à employer dans theme.toml, avec leur couleur actuelle"
 "Restore the default appearance" = "Rétablir l'apparence par défaut"
 "Theme, colour, material, tint, frosted glass, animations, shapes, fonts and text size; the language stays" = "Thème, couleur, matériau, teinte, verre dépoli, animations, formes, polices et taille du texte ; la langue reste"
+"Restore the default appearance?" = "Rétablir l'apparence par défaut ?"
+"Your choices of theme, colour, material, tint, frosted glass, animations, shapes, fonts and text size are lost. The language and the notification settings do not change." = "Vos choix de thème, couleur, matériau, teinte, verre dépoli, animations, formes, polices et taille du texte sont perdus. La langue et les réglages des notifications ne changent pas."
 "Preview" = "Aperçu"
 "The quick brown fox jumps over the lazy dog" = "Le vif zéphyr jubile sur les kumquats"
 "Secondary text, on a card that rests on the page." = "Texte secondaire, sur une carte posée dans la page."

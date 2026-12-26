@@ -84,7 +84,9 @@ name starting with a dot. Text only: draw images as SVG or CSS, or as `data:` UR
   first panel and go to its code (`bodyshell.onCommand`).
   `key` binds a key (as `keybindings.json` writes keys, not a reserved one); a binding of the layer on the same key wins,
   and the person can choose another key in Appearance > Shortcuts. Leave the app's own shortcuts alone (`defaultBindings`
-  in `ui_describe`): the command would take the key from them, which is said as a warning.
+  in `ui_describe`): the command would take the key from them, which is said as a warning. Under Windows these shortcuts
+  work while the plugin's page has the keyboard, and the page does not get their keys, except `ctrl+b`, `ctrl+i`,
+  `ctrl+u` and the keys a text field takes.
   Each command is also an action, `plugin:<plugin>/<command>`, for `keybindings_set`.
 - **Tools** (16 at most) are yours to call through this server as `<plugin>__<name>` once the plugin is installed and
   on. `name` is lower case letters, digits and `_`; `description` (in English, 1 to 300 characters) says what it does;

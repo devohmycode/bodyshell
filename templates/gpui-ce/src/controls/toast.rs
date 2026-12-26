@@ -3,8 +3,9 @@
 //! (`theme::Appearance::toast_life`; none: once closed), and waits while the pointer rests on it. An error stays until
 //! it is closed. So does what two lines do not hold: they end with "…", and a click opens the toast whole, with a
 //! button that copies it. Four show at once: beyond, the oldest that goes by itself leaves, and one that stays waits
-//! for a place. A toast never takes the focus; the stack is a polite live region, so assistive technology reads each
-//! one as it comes. Put [`toast_layer`] once at the window's root.
+//! for a place. They stand in the bottom right corner, above the bars that a page keeps at its foot ([`toasts_above`]):
+//! the button that sends a message stays in reach. A toast never takes the focus; the stack is a polite live region, so
+//! assistive technology reads each one as it comes. Put [`toast_layer`] once at the window's root.
 
 use std::rc::Rc;
 use std::time::{Duration, Instant};
@@ -26,6 +27,9 @@ const MOST: usize = 4;
 /// The width of a toast, and of one that is open.
 const WIDTH: f32 = 360.;
 const OPEN_WIDTH: f32 = 680.;
+/// Between the stack and the edges of the window, and between it and a bar it stands above.
+const MARGIN: Pixels = px(16.);
+const GAP: Pixels = px(8.);
 /// The least time a toast with something to press stays.
 const ACTION_LIFE: Duration = Duration::from_secs(10);
 /// The most characters measured of what two lines show: more than they can hold.
@@ -118,12 +122,24 @@ fn line_height(lines: &[SharedString]) -> f32 {
     4. + 16. * rows as f32 / lines.len().max(1) as f32
 }
 
-/// The toasts, the oldest first, the last one's number, and whether their clock runs.
+/// The toasts, the oldest first, the last one's number, whether their clock runs, and where they stand.
 #[derive(Default)]
 struct Toasts {
     all: Vec<Toast>,
     last: u64,
     clock: bool,
+    foot: Foot,
+}
+
+/// What stands at the foot of the window.
+#[derive(Default)]
+struct Foot {
+    /// In the frame being drawn: the bars, with the stacks already placed above them, and how far up these reach.
+    bars: Vec<Bounds<Pixels>>,
+    reach: Pixels,
+    /// In the last frame: the room under the toasts, and how far up they reached.
+    under: Pixels,
+    reached: Pixels,
 }
 
 impl Global for Toasts {}
@@ -314,12 +330,58 @@ fn all_lines(id: u64, lines: &Lines, p: &Palette, height: Pixels) -> AnyElement 
         .into_any_element()
 }
 
+/// For a bar at the foot of a page, among its children: the toasts stand above the bar, never over its buttons.
+pub fn toasts_above() -> impl IntoElement {
+    canvas(|bounds, _, cx| toasts(cx).foot.bars.push(bounds), |_, _, _, _| {}).absolute().inset_0()
+}
+
+/// How far up from the foot of the window the toasts reach, 0 without any: the room a page leaves them under a native
+/// view, which would hide them.
+pub fn toasts_reach(cx: &mut App) -> Pixels {
+    toasts(cx).foot.reached
+}
+
+/// Where the foot of a stack `width` wide goes in the right corner of `room`: above the `bars` that stand there. Pure.
+fn floor(width: Pixels, room: Bounds<Pixels>, bars: &[Bounds<Pixels>]) -> Pixels {
+    let right = room.right() - MARGIN;
+    let there = bars.iter().filter(|bar| bar.left() < right && bar.right() > right - width);
+    there.map(|bar| bar.top() - GAP).fold(room.bottom() - MARGIN, Pixels::min)
+}
+
+/// Lays `stack` out in the right corner of `room`, above what stands there already.
+fn stand(mut stack: AnyElement, room: Bounds<Pixels>, window: &mut Window, cx: &mut App) -> AnyElement {
+    let space = size(AvailableSpace::Definite(room.size.width - MARGIN * 2.), AvailableSpace::MaxContent);
+    let taken = stack.layout_as_root(space, window, cx);
+    let foot = &mut toasts(cx).foot;
+    let bottom = floor(taken.width, room, &foot.bars);
+    let at = point(room.right() - MARGIN - taken.width, (bottom - taken.height).max(room.top()));
+    if taken.height > px(0.) {
+        foot.bars.push(Bounds::new(at, taken));
+        foot.reach = foot.reach.max(room.bottom() - at.y);
+    }
+    stack.prepaint_at(at, window, cx);
+    stack
+}
+
+/// Another stack for the corner of the toasts, a layer of the window's root too: they stand above it.
+pub fn in_the_corner(stack: impl IntoElement) -> AnyElement {
+    let stack = stack.into_any_element();
+    canvas(move |room, window, cx| stand(stack, room, window, cx), |_, mut stack, window, cx| stack.paint(window, cx))
+        .absolute()
+        .inset_0()
+        .into_any_element()
+}
+
 /// The toasts that show, stacked at the foot of the window, over the page (and the dialog).
 pub fn toast_layer(p: &Palette, window: &Window, cx: &mut App) -> AnyElement {
     let shown = in_sight(&toasts(cx).all).to_vec();
     let room = window.viewport_size();
+    // (the bars of this frame come as they are laid out, which is before the toasts are)
+    let foot = &mut toasts(cx).foot;
+    foot.bars.clear();
+    foot.reach = px(0.);
     // (each of the others takes some 100 px at the most, and so does what is round the lines of the open one)
-    let tall = (room.height - px(100. * shown.len() as f32)).max(px(96.)).min(px(420.));
+    let tall = (room.height - foot.under - px(100. * shown.len() as f32)).max(px(96.)).min(px(420.));
     let cards = shown.into_iter().map(|t| {
         let id = t.id;
         let (tint, open) = (t.tone.color(p), t.open.is_some());
@@ -382,27 +444,38 @@ pub fn toast_layer(p: &Palette, window: &Window, cx: &mut App) -> AnyElement {
             .children(more)
             .child(icon_button(("toast-close", id as usize), p, L::X, tr("Close"), move |window, cx| close(id, window, cx)))
     });
-    deferred(
-        v_flex()
-            .id("toasts")
-            .role(Role::Status)
-            .aria_live(accesskit::Live::Polite)
-            .absolute()
-            .bottom(px(16.))
-            .right(px(16.))
-            .gap_2()
-            .items_end()
-            .children(cards),
-    )
-    .priority(4)
-    .into_any_element()
+    let stack = v_flex().id("toasts").role(Role::Status).aria_live(accesskit::Live::Polite).gap_2().items_end().children(cards);
+    let layer = canvas(
+        move |room, window, cx| {
+            let foot = &mut toasts(cx).foot;
+            foot.under = room.bottom() - floor(px(OPEN_WIDTH), room, &foot.bars);
+            let stack = stand(stack.into_any_element(), room, window, cx);
+            keep_reach(window, cx);
+            stack
+        },
+        |_, mut stack, window, cx| stack.paint(window, cx),
+    );
+    deferred(layer.absolute().inset_0()).priority(4).into_any_element()
+}
+
+/// Keeps how far up the toasts reach, once all are placed. A page that leaves them that room is drawn again when it
+/// changes (by more than a rounding, or two frames could go on correcting each other).
+fn keep_reach(window: &mut Window, cx: &mut App) {
+    let foot = &mut toasts(cx).foot;
+    if (foot.reach - foot.reached).abs() > px(0.5) {
+        foot.reached = foot.reach;
+        // (this frame is being drawn: the next one shows it)
+        window.defer(cx, |window, _| window.refresh());
+    }
 }
 
 #[cfg(test)]
 mod tests {
     use std::time::{Duration, Instant};
 
-    use super::{ACTION_LIFE, GLIMPSE, Lines, Toast, Tone, come_forward, glimpse, in_sight, life, line_height, make_room, title_and_text, unfold};
+    use gpui_kit::{Bounds, point, px, size};
+
+    use super::{ACTION_LIFE, GLIMPSE, Lines, Toast, Tone, come_forward, floor, glimpse, in_sight, life, line_height, make_room, title_and_text, unfold};
 
     fn info(id: u64) -> Toast {
         Toast {
@@ -503,6 +576,18 @@ mod tests {
         let given = title_and_text("Two\nlines".into(), Some("its text".into()));
         assert_eq!(given, ("Two\nlines".into(), Some("its text".into())));
         assert_eq!(title_and_text("One line".into(), None), ("One line".into(), None));
+    }
+
+    #[test]
+    fn the_toasts_stand_above_the_bars_of_their_corner() {
+        let room = Bounds::new(point(px(0.), px(0.)), size(px(1240.), px(800.)));
+        let bar = |left: f32, width: f32, top: f32| Bounds::new(point(px(left), px(top)), size(px(width), px(48.)));
+        // (360 px wide, they go from 864 to 1224)
+        let foot = |bars: &[Bounds<_>]| floor(px(360.), room, bars);
+        assert_eq!(foot(&[]), px(784.));
+        assert_eq!(foot(&[bar(560., 600., 736.)]), px(728.));
+        assert_eq!(foot(&[bar(200., 600., 736.)]), px(784.), "a bar beside them is not in their way");
+        assert_eq!(foot(&[bar(560., 600., 736.), bar(500., 700., 650.)]), px(642.), "the higher of two");
     }
 
     #[test]

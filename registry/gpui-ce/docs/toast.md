@@ -1,6 +1,6 @@
 # Toast
 
-A notification on glass at the foot of the window, in a tone, with an optional action: it goes away after the time chosen or stays while hovered, an error stays until it is closed, a long one opens whole on a click and is copied; it never takes the focus and is read out (`toast`, `toast_layer`).
+A notification on glass at the foot of the window, in a tone, with an optional action: it goes away after the time chosen or stays while hovered, an error stays until it is closed, a long one opens whole on a click and is copied; it stands above a bar at the foot of the page that says where it is; it never takes the focus and is read out (`toast`, `toast_layer`, `toasts_above`).
 
 ## Installing
 
@@ -17,7 +17,7 @@ In a project not made by create-bodyshell, the [base item](base.md) comes first.
 - the components it uses: [button](button.md)
 - 5 texts in `locales/fr.toml`
 - `mod toast;` in `src/controls.rs`
-- `pub use toast::{toast, toast_layer};` in `src/controls.rs`
+- `pub use toast::{in_the_corner, toast, toast_layer, toasts_above, toasts_reach};` in `src/controls.rs`
 
 ## Example
 

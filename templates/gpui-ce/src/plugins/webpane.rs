@@ -5,11 +5,12 @@
 //! the page is a plugin's: its files are served from a copy taken when the pane is made (nothing is read from the disk
 //! at request time), under the plugin's own origin and content security policy, with the bridge (`bridge.js`) run
 //! before its scripts. It may not navigate away nor open a window; what it sends comes back through [`WebPane::take`].
+//! The app's shortcuts work while it has the keyboard (`crate::artifacts::web_keys`).
 
 // (on Linux there is no web view: the pane says so, and what only the view uses goes unused)
 #![cfg_attr(not(any(windows, target_os = "macos")), allow(dead_code))]
 
-use std::cell::RefCell;
+use std::cell::{Cell, RefCell};
 use std::rc::Rc;
 use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
@@ -60,7 +61,12 @@ pub struct WebPane {
     /// Why the view could not be made.
     pub failure: Option<String>,
     making: bool,
+    /// Whether the frame being built draws the page.
     wanted: bool,
+    /// Whether it draws something in the page's place, under a menu or a dialog.
+    covered: bool,
+    /// Whether the page had the keyboard when a shortcut was pressed (see `crate::artifacts::web_keys`).
+    keyboard: Rc<Cell<bool>>,
     /// When the page's bridge said it started (`ui/notifications/initialized`).
     pub ready: Option<Instant>,
     /// The page has what it asked for as it started: what the app sends goes to it at once.
@@ -90,6 +96,8 @@ impl WebPane {
             failure: None,
             making: false,
             wanted: false,
+            covered: false,
+            keyboard: Rc::default(),
             ready: None,
             settled: false,
             outbox: Vec::new(),
@@ -181,20 +189,14 @@ impl WebPane {
 
     pub fn begin_frame(&mut self) {
         self.wanted = false;
+        self.covered = false;
     }
 
     /// Shows the view when the frame drew it, hides it otherwise.
     pub fn end_frame(&mut self, cx: &mut App) {
         #[cfg(any(windows, target_os = "macos"))]
         if let Some(view) = &self.view {
-            let wanted = self.wanted;
-            view.update(cx, |v, _| {
-                if wanted && !v.visible() {
-                    v.show();
-                } else if !wanted && v.visible() {
-                    v.hide();
-                }
-            });
+            crate::artifacts::web_keys::settle(view, self.wanted, self.covered, &self.keyboard, cx);
         }
         #[cfg(not(any(windows, target_os = "macos")))]
         let _ = cx;
@@ -232,6 +234,7 @@ impl WebPane {
             }
             if let Some(view) = &self.view {
                 if covered {
+                    self.covered = true;
                     return stand_in(p, tr("Hidden while the menu is open"));
                 }
                 self.wanted = true;
@@ -277,11 +280,17 @@ impl WebPane {
         let (served, inbox) = (self.served.clone(), self.inbox.clone());
         let (scheme, url, draft, dark) = (plugins::scheme(&self.plugin, self.draft), self.url(), self.draft, p.dark);
         let background = page_background(p);
+        #[cfg(windows)]
+        let keyboard = self.keyboard.clone();
         let target = Window::window_handle(window);
         let key = key.to_string();
         cx.spawn(async move |this, cx| {
             // (between two updates: WebView2's own message loop finds nothing borrowed)
             let made = make_view(&parent, served, inbox, &scheme, &url, draft, dark, background);
+            #[cfg(windows)]
+            if let Ok((view, _)) = &made {
+                crate::artifacts::web_keys::follow(view, target, &this, &keyboard, cx);
+            }
             let _ = cx.update_window(target, |_, window, cx| {
                 let _ = this.update(cx, |shell, cx| {
                     if let Some(pane) = shell.plugins.panes.get_mut(&key) {

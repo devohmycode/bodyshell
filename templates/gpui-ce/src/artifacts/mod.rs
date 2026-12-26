@@ -5,6 +5,7 @@
 //! - [`kinds`]: the six kinds of the gallery (and Markdown and code), and the page each starts from;
 //! - [`store`]: the folders on the disk, the attachments, the one-file export;
 //! - [`preview`]: the system's web view that shows an HTML artifact, and its private protocol;
+//! - `web_keys`: the app's shortcuts pressed in a page, this one or a plugin's;
 //! - [`source`]: the changes made in the page (a sheet, a whiteboard, a document typed in) that go back to its code;
 //! - [`picture`]: the pictures of the pages (the gallery's tiles, the preview frozen under a menu);
 //! - [`state`]: what the Artifacts page shows and changes;
@@ -17,6 +18,8 @@ pub mod preview;
 pub mod source;
 pub mod state;
 pub mod store;
+#[cfg(any(windows, target_os = "macos"))]
+pub mod web_keys;
 
 use std::path::PathBuf;
 use std::time::{SystemTime, UNIX_EPOCH};
