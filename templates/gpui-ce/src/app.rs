@@ -327,6 +327,8 @@ pub struct Shell {
     /// The tab of the Appearance page on show, and whether its "Fine settings" are unfolded.
     pub look_tab: pages::appearance::Tab,
     pub fine_look: bool,
+    /// Whether the person is being asked if the appearance goes back to its default.
+    pub restoring_look: bool,
     /// The shortcut being chosen on its Shortcuts tab.
     pub shortcuts: pages::shortcuts::ShortcutsState,
     /// The command palette, over the page while it is open.
@@ -458,6 +460,7 @@ impl Shell {
             // @bodyshell:end
             look_tab: Default::default(),
             fine_look: false,
+            restoring_look: false,
             shortcuts: Default::default(),
             commands,
             hex_input,
@@ -1122,6 +1125,7 @@ impl Render for Shell {
         self.artifacts.preview.end_frame(cx);
         self.plugins.end_frame(cx);
         // @bodyshell:end
+        let restoring_look = pages::appearance::question(self, &p, cx);
         let palette = command_palette::overlay(self, &p, window, cx);
         let toasts = controls::toast_layer(&p, window, cx);
         let context_menu = controls::context_menu_layer(&p, cx);
@@ -1213,6 +1217,7 @@ impl Render for Shell {
                 if k.key == "escape" {
                     if !controls::close_context_menu(cx) && controls::ui(cx).popup.take().is_none() && !this.commands.close() {
                         this.dialog_open = false;
+                        this.restoring_look = false;
                         // @bodyshell:if gallery
                         this.demo.notice_open = false;
                         // @bodyshell:end
@@ -1268,6 +1273,7 @@ impl Render for Shell {
             .children(consent)
             .children(plugin_overlays)
             // @bodyshell:end
+            .children(restoring_look)
             .children(palette)
             .child(toasts)
             .children(context_menu)

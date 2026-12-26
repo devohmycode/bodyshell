@@ -3,6 +3,13 @@
 What changes in the gpui-ce template. A release is tagged `gpui-ce-v<version>`; until the first one, projects are made
 from the default branch.
 
+## Unreleased
+
+### Changed
+
+- **"Restore the default appearance" asks first**: one click no longer loses the theme, the colours, the shapes, the
+  fonts and the text size that were chosen.
+
 ## 0.9.0 — 2026-12-25
 
 ### Added

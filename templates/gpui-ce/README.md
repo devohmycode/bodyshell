@@ -329,7 +329,7 @@ Good to know:
   colour stays the theme's or the theme folder's. The slider is greyed out when nothing shows through (black theme,
   Solid material, a system without materials); the button beside it gives back the theme's tint.
 - Each style control (corners, blurs, sizes, titles, fonts…) has a button back to the theme's value; "Restore the
-  default appearance" clears them all and keeps the language and the folded pane.
+  default appearance" asks first, then clears them all and keeps the language and the folded pane.
 - The sun or moon button of the title bar switches between the dark and light themes.
 - The black theme is always solid: nothing may show through on an OLED screen.
 

@@ -19,7 +19,7 @@ use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::*;
 
 use crate::accent;
-use crate::app::{Shell, act};
+use crate::app::{Page, Shell, act};
 use crate::custom::{self, changes};
 use crate::controls::{self, ButtonKind};
 use crate::settings::{self, AnimPref, BackdropPref, Settings, ThemePref};
@@ -732,12 +732,35 @@ fn general_tab(shell: &Shell, p: &Palette, cx: &mut Context<Shell>) -> Vec<AnyEl
         L::RotateCcw,
         tr("Restore the default appearance"),
         Some(tr("Theme, colour, material, tint, frosted glass, animations, shapes, fonts and text size; the language stays")),
-        controls::button("set-reset", p, tr("Restore"), |_, cx| {
-            settings::update(cx, |s| *s = s.with_default_look())
-        }),
+        controls::button("set-reset", p, tr("Restore"), act(cx, |this, _| this.restoring_look = true)),
     );
 
     [Some(language_card), Some(stay_card), life_card, Some(custom_card), Some(reset_card)].into_iter().flatten().collect()
+}
+
+/// The question before the appearance goes back to its default.
+pub fn question(shell: &mut Shell, p: &Palette, cx: &mut Context<Shell>) -> Option<AnyElement> {
+    // (it goes with the tab that asked it)
+    if shell.page != Page::Appearance || shell.look_tab != Tab::General {
+        shell.restoring_look = false;
+    }
+    if !shell.restoring_look {
+        return None;
+    }
+    Some(controls::confirm_dialog(
+        p,
+        tr("Restore the default appearance?"),
+        tr("Your choices of theme, colour, material, tint, frosted glass, animations, shapes, fonts and text size are lost. The language and the notification settings do not change."),
+        tr("Cancel"),
+        tr("Restore"),
+        ButtonKind::Danger,
+        act(cx, |this, _| this.restoring_look = false),
+        act(cx, |this, cx| {
+            this.restoring_look = false;
+            settings::update(cx, |s| *s = s.with_default_look());
+        }),
+        cx,
+    ))
 }
 
 /// A card that shows the theme, the accent and the fonts at work.

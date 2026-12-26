@@ -162,7 +162,8 @@ and details, Layout, Font, Code font, Text size, Page titles) follows the active
 **Appearance**. Your overrides are kept in `settings.toml` (top-level keys for the appearance preferences, and the
 `[style]` table for shapes and layout), and each control has a reset button or "Theme's (…)" choice that goes back
 to the theme's value. Changing the corner radius there scales the small and the dialog corners in the theme's
-proportions. "Restore the default appearance" clears them all (the language and the folded pane stay).
+proportions. "Restore the default appearance" asks first, then clears them all (the language and the folded pane
+stay).
 
 So a value comes from, in order: the built-in look, then the theme's `[style]`, then the user's settings. An accent
 chosen in **Appearance › Theme › Accent colour** stays: a theme does not lay its `accent`, `accent_text`, `primary_bg`,
